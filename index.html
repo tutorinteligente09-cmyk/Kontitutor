@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konti · Inmovilizado Material</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:       #0f1923;
+  --navy-mid:   #162130;
+  --navy-light: #1e2f42;
+  --navy-card:  #1a2a3a;
+  --gold:       #c9a84c;
+  --gold-l:     #e8c97a;
+  --gold-pale:  #f5e8c0;
+  --cream:      #f0ead8;
+  --sidebar-w:  240px;
+  --header-h:   64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--cream);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:'Playfair Display',serif}
+.mono{font-family:'DM Mono',monospace}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--navy-mid)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;
+  width:var(--sidebar-w);
+  background:linear-gradient(180deg,#111c28 0%,#0d1720 100%);
+  border-right:1px solid rgba(201,168,76,0.12);
+  display:flex;flex-direction:column;
+  z-index:50;
+  transition:transform 0.3s;
+}
+.sidebar-logo{
+  padding:20px 18px 16px;
+  border-bottom:1px solid rgba(201,168,76,0.1);
+  display:flex;align-items:center;gap:10px;
+}
+.logo-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--gold),#8a6020);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.logo-text{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--cream);line-height:1.1}
+.logo-sub{font-size:0.62rem;color:rgba(201,168,76,0.7);letter-spacing:0.05em}
+.nav-section{padding:12px 10px 4px;font-size:0.62rem;font-weight:700;letter-spacing:0.12em;color:rgba(201,168,76,0.4);text-transform:uppercase}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;margin:1px 8px;
+  border-radius:8px;cursor:pointer;
+  font-size:0.85rem;font-weight:500;
+  color:rgba(240,234,216,0.55);
+  transition:all 0.18s;
+  text-decoration:none;
+}
+.nav-item:hover{background:rgba(201,168,76,0.08);color:var(--cream)}
+.nav-item.active{background:rgba(201,168,76,0.14);color:var(--gold);font-weight:600}
+.nav-item .nav-icon{width:18px;text-align:center;font-size:1rem;flex-shrink:0}
+.sidebar-tema{
+  margin:10px;padding:12px;
+  background:rgba(201,168,76,0.06);
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:10px;
+}
+.sidebar-tema-label{font-size:0.65rem;opacity:0.5;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.sidebar-tema-title{font-size:0.82rem;font-weight:600;color:var(--cream);line-height:1.3;margin-bottom:8px}
+.mini-bar{height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.mini-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:3px;transition:width 0.5s}
+.ver-ruta-btn{
+  display:block;text-align:center;padding:6px;
+  background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);
+  border-radius:6px;font-size:0.75rem;color:var(--gold);cursor:pointer;
+  text-decoration:none;margin-top:4px;transition:all 0.2s;
+}
+.ver-ruta-btn:hover{background:rgba(201,168,76,0.2)}
+
+/* ── HEADER ── */
+.app-header{
+  position:fixed;top:0;left:var(--sidebar-w);right:0;
+  height:var(--header-h);
+  background:linear-gradient(90deg,#13202e,#0f1923);
+  border-bottom:1px solid rgba(201,168,76,0.15);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+  z-index:40;
+}
+.header-greeting{font-size:1rem;font-weight:600;color:var(--cream)}
+.header-greeting span{color:var(--gold)}
+.racha-badge{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(251,146,60,0.12);border:1px solid rgba(251,146,60,0.25);
+  border-radius:20px;padding:4px 10px;font-size:0.78rem;font-weight:600;color:#fb923c;
+}
+.stat-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+  font-size:0.82rem;
+}
+.stat-pill .val{font-weight:700;color:var(--cream)}
+.stat-pill .lbl{font-size:0.68rem;color:rgba(240,234,216,0.45);margin-left:2px}
+.header-avatar{
+  width:38px;height:38px;border-radius:50%;overflow:hidden;
+  border:2px solid var(--gold);cursor:pointer;flex-shrink:0;
+  background:var(--navy-light);display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;
+}
+
+/* ── MAIN WRAP ── */
+.main-wrap{
+  margin-left:var(--sidebar-w);
+  padding-top:var(--header-h);
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1fr 380px;
+  grid-template-rows:1fr auto;
+  gap:0;
+}
+.center-col{
+  padding:20px 16px 20px 20px;
+  display:flex;flex-direction:column;gap:14px;
+  overflow-y:auto;
+  max-height:calc(100vh - var(--header-h));
+}
+.right-col{
+  border-left:1px solid rgba(0,0,0,0.08);
+  display:flex;flex-direction:column;
+  max-height:calc(100vh - var(--header-h));
+  overflow:hidden;
+  background:#ffffff;
+}
+
+/* ── CARDS ── */
+.card{background:var(--navy-card);border:1px solid rgba(201,168,76,0.12);border-radius:10px}
+.card-gold{border-color:rgba(201,168,76,0.3);background:linear-gradient(135deg,#1e2f42,#162130)}
+
+/* ── EXERCISE HEADER ── */
+.ex-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:16px 18px;
+  border-bottom:1px solid rgba(201,168,76,0.1);
+}
+.xp-badge{
+  background:linear-gradient(135deg,rgba(201,168,76,0.2),rgba(201,168,76,0.08));
+  border:1px solid rgba(201,168,76,0.35);
+  color:var(--gold);font-weight:700;font-size:0.8rem;
+  padding:4px 12px;border-radius:20px;white-space:nowrap;
+}
+.reto-info-box{
+  background:rgba(37,99,235,0.08);
+  border:1px solid rgba(37,99,235,0.2);
+  border-radius:8px;padding:10px 14px;
+  font-size:0.84rem;line-height:1.5;color:rgba(240,234,216,0.85);
+  display:flex;gap:10px;align-items:flex-start;
+}
+.reto-sorpresa{border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.08)}
+
+/* ── TABLA ASIENTO ── */
+.asiento-table{width:100%;border-collapse:collapse}
+.asiento-table th{
+  background:rgba(201,168,76,0.08);color:var(--gold);
+  font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;
+  padding:9px 8px;text-align:left;
+  border-bottom:1px solid rgba(201,168,76,0.2);
+}
+.asiento-table td{padding:3px 3px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+.asiento-table tr:hover td{background:rgba(255,255,255,0.015)}
+.cell-input{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:5px;color:var(--cream);
+  padding:7px 8px;font-family:'DM Mono',monospace;font-size:0.82rem;
+  width:100%;outline:none;transition:border-color 0.18s;
+}
+.cell-input:focus{border-color:var(--gold);background:rgba(201,168,76,0.06)}
+.cell-input.importe{text-align:right}
+.cell-wrapper{position:relative}
+.cuenta-suggestions{
+  position:absolute;top:100%;left:0;right:0;
+  background:#1a2f44;border:1px solid rgba(201,168,76,0.3);
+  border-radius:6px;z-index:60;max-height:180px;overflow-y:auto;
+}
+.sug-item{
+  padding:7px 10px;cursor:pointer;
+  font-size:0.79rem;font-family:'DM Mono',monospace;
+  border-bottom:1px solid rgba(255,255,255,0.04);transition:background 0.12s;
+}
+.sug-item:hover{background:rgba(201,168,76,0.1);color:var(--gold)}
+.total-row td{background:rgba(201,168,76,0.05);font-weight:700;font-family:'DM Mono',monospace;color:var(--gold);padding:8px 8px;border-top:2px solid rgba(201,168,76,0.18)}
+
+/* ── BALANCE BAR ── */
+.balance-wrap{height:6px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+.balance-fill{height:100%;border-radius:3px;transition:all 0.3s}
+.b-ok{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.b-err{background:linear-gradient(90deg,#dc2626,#ef4444)}
+
+/* ── BOTONES ── */
+.btn-primary{
+  background:linear-gradient(135deg,var(--gold),#a87830);
+  color:#0f1923;font-weight:700;padding:9px 20px;
+  border-radius:7px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:0.875rem;
+  transition:all 0.18s;
+}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+.btn-secondary{
+  background:transparent;color:var(--gold);
+  border:1px solid rgba(201,168,76,0.35);
+  padding:8px 16px;border-radius:7px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:0.875rem;transition:all 0.18s;
+}
+.btn-secondary:hover{background:rgba(201,168,76,0.1)}
+.btn-ghost{
+  background:transparent;color:var(--cream);opacity:0.55;
+  border:1px solid rgba(255,255,255,0.09);
+  padding:7px 14px;border-radius:7px;cursor:pointer;font-size:0.82rem;transition:all 0.18s;
+}
+.btn-ghost:hover{opacity:1;border-color:rgba(255,255,255,0.25)}
+.btn-skip{
+  background:rgba(251,146,60,0.1);color:#fb923c;
+  border:1px solid rgba(251,146,60,0.3);
+  padding:7px 14px;border-radius:7px;cursor:pointer;font-size:0.82rem;transition:all 0.18s;
+}
+.btn-skip:hover{background:rgba(251,146,60,0.2)}
+.btn-sol{
+  background:rgba(168,85,247,0.1);color:#c084fc;
+  border:1px solid rgba(168,85,247,0.3);
+  padding:7px 14px;border-radius:7px;cursor:pointer;font-size:0.82rem;transition:all 0.18s;
+}
+.btn-sol:hover{background:rgba(168,85,247,0.2)}
+.btn-danger{
+  background:rgba(220,38,38,0.1);color:#ef4444;
+  border:1px solid rgba(220,38,38,0.25);
+  padding:5px 10px;border-radius:5px;cursor:pointer;font-size:0.78rem;transition:all 0.18s;
+}
+.btn-danger:hover{background:rgba(220,38,38,0.25)}
+
+/* ── INPUTS ── */
+.input-field{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.18);
+  border-radius:7px;color:var(--cream);padding:9px 12px;
+  font-family:'DM Sans',sans-serif;font-size:0.875rem;width:100%;outline:none;transition:all 0.18s;
+}
+.input-field:focus{border-color:var(--gold);background:rgba(201,168,76,0.05)}
+.input-field::placeholder{color:rgba(240,234,216,0.25)}
+
+/* ── RIGHT PANEL ── */
+.tutor-header{
+  padding:14px 16px;
+  border-bottom:1px solid rgba(0,0,0,0.08);
+  background:#ffffff;
+  color:#1a2a3a;
+}
+.avatar-evolution{
+  display:flex;gap:8px;padding:12px 16px;
+  border-bottom:1px solid rgba(0,0,0,0.06);
+  background:#fafafa;overflow-x:auto;
+}
+.evo-item{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  flex-shrink:0;cursor:default;
+}
+.evo-img{
+  width:52px;height:52px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.1);
+  background:var(--navy-mid);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;overflow:hidden;position:relative;transition:all 0.3s;
+}
+.evo-img img{width:100%;height:100%;object-fit:cover}
+.evo-img.active{border-color:var(--gold);box-shadow:0 0 14px rgba(201,168,76,0.4)}
+.evo-img.locked{filter:grayscale(1);opacity:0.35}
+.evo-img.locked::after{
+  content:'🔒';position:absolute;
+  font-size:0.9rem;bottom:-2px;right:-2px;
+}
+.evo-name{font-size:0.62rem;color:rgba(240,234,216,0.45);text-align:center;max-width:56px;line-height:1.2}
+.evo-name.active{color:var(--gold);font-weight:600}
+
+.dominio-bar{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin:6px 0 2px}
+.dominio-fill{height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:4px;transition:width 0.6s}
+
+/* ── CHAT ── */
+.chat-msgs{
+  flex:1;overflow-y:auto;
+  padding:14px 14px 8px;
+  display:flex;flex-direction:column;gap:12px;
+  min-height:0;
+  background:#f8f9fa;
+}
+.msg-ia{
+  background:#fff8e7;
+  border:1px solid #e8d5a0;
+  border-radius:10px 10px 10px 2px;
+  padding:11px 14px;font-size:0.855rem;line-height:1.65;
+  color:#1a2a3a;max-width:92%;white-space:pre-wrap;
+}
+.msg-ia .msg-avatar{font-size:1.1rem;margin-bottom:4px;display:block}
+.msg-alumno{
+  background:#e8f0fe;
+  border:1px solid #b8d0f8;
+  border-radius:10px 10px 2px 10px;
+  padding:11px 14px;font-size:0.855rem;
+  color:#1a2a3a;max-width:88%;align-self:flex-end;
+}
+.msg-sys{
+  background:#f0fdf4;border:1px solid #bbf7d0;
+  border-radius:7px;padding:8px 12px;font-size:0.78rem;
+  color:#16a34a;text-align:center;
+}
+.msg-err{
+  background:#fef2f2;border:1px solid #fecaca;
+  border-radius:7px;padding:8px 12px;font-size:0.78rem;
+  color:#dc2626;text-align:center;
+}
+.typing-dots span{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--gold);margin:0 2px;animation:tdot 1.2s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:0.2s}
+.typing-dots span:nth-child(3){animation-delay:0.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+.chat-input-wrap{
+  padding:12px 14px;
+  border-top:1px solid rgba(0,0,0,0.08);
+  background:#ffffff;
+}
+.quick-btns{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.q-btn{
+  background:#f3f4f6;border:1px solid #e5e7eb;
+  color:#4b5563;padding:4px 10px;border-radius:20px;
+  font-size:0.73rem;cursor:pointer;transition:all 0.15s;
+}
+.q-btn:hover{background:#fef9ec;color:#a07830;border-color:#e8d5a0}
+
+/* ── TEMA PROGRESS (bottom) ── */
+.tema-progress{
+  padding:14px 20px;
+  background:linear-gradient(90deg,var(--navy-mid),#121e2b);
+  border-top:1px solid rgba(201,168,76,0.1);
+  display:flex;align-items:center;gap:0;overflow-x:auto;
+}
+.step-item{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  flex-shrink:0;position:relative;
+}
+.step-item:not(:last-child)::after{
+  content:'';position:absolute;top:14px;left:calc(50% + 14px);
+  width:calc(100% - 0px);height:2px;
+  background:rgba(255,255,255,0.1);z-index:0;
+}
+.step-item:not(:last-child).done::after{background:var(--gold)}
+.step-circle{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.7rem;font-weight:700;z-index:1;position:relative;
+  border:2px solid rgba(255,255,255,0.15);
+  background:var(--navy);color:rgba(255,255,255,0.35);
+  transition:all 0.3s;
+}
+.step-circle.done{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.step-circle.current{background:var(--navy);border-color:var(--gold);color:var(--gold);box-shadow:0 0 8px rgba(201,168,76,0.4)}
+.step-circle.locked{background:var(--navy);border-color:rgba(255,255,255,0.08)}
+.step-label{font-size:0.62rem;color:rgba(240,234,216,0.4);text-align:center;max-width:70px;line-height:1.2}
+.step-label.current{color:var(--gold);font-weight:600}
+
+/* ── FEEDBACK ── */
+.feedback-ok{background:rgba(22,163,74,0.1);border:1px solid rgba(22,163,74,0.3);border-radius:10px;padding:14px 16px;color:#4ade80}
+.feedback-err{background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.25);border-radius:10px;padding:14px 16px;color:#f87171}
+.feedback-win{
+  background:linear-gradient(135deg,rgba(22,163,74,0.15),rgba(201,168,76,0.1));
+  border:1px solid rgba(22,163,74,0.35);
+  border-radius:12px;padding:18px;
+  display:flex;gap:16px;align-items:center;
+}
+
+/* ── MODALS ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(5px);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal-box{background:var(--navy-mid);border:1px solid rgba(201,168,76,0.25);border-radius:14px;padding:28px;width:90%;max-width:520px;max-height:87vh;overflow-y:auto}
+.tab-btn{padding:7px 15px;border-radius:6px;font-size:0.8rem;font-weight:500;cursor:pointer;border:none;background:transparent;color:rgba(240,234,216,0.45);font-family:'DM Sans',sans-serif;transition:all 0.18s}
+.tab-btn.active{background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.28)}
+
+/* ── ANIMACIONES ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes levelUp{0%{transform:scale(1)}40%{transform:scale(1.25)}70%{transform:scale(0.95)}100%{transform:scale(1)}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,0.5)}50%{box-shadow:0 0 0 10px rgba(201,168,76,0)}}
+.anim-in{animation:fadeUp 0.35s ease forwards}
+.pulse-gold{animation:pulseGold 2s infinite}
+.level-up-anim{animation:levelUp 0.5s ease}
+
+/* ── AMORT PANEL ── */
+.amort-panel{background:rgba(0,0,0,0.2);border:1px solid rgba(201,168,76,0.12);border-radius:8px;padding:14px;margin-top:8px}
+
+/* ── PÁGINA: login ── */
+#loginScreen{
+  position:fixed;inset:0;z-index:300;
+  background:radial-gradient(ellipse at 30% 40%,#1a3050 0%,var(--navy) 70%);
+  display:flex;align-items:center;justify-content:center;
+}
+.login-card{
+  background:linear-gradient(135deg,#1e3048,#162130);
+  border:1px solid rgba(201,168,76,0.3);
+  border-radius:16px;padding:36px 32px;
+  width:100%;max-width:420px;text-align:center;
+}
+
+/* ── VISTA SECCIONES SIDEBAR ── */
+.section-view{display:none}
+.section-view.active{display:flex;flex-direction:column;gap:14px}
+
+/* ── RANKING TABLE ── */
+.rank-table{width:100%;border-collapse:collapse}
+.rank-table th{font-size:0.7rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;padding:8px;border-bottom:1px solid rgba(201,168,76,0.15)}
+.rank-table td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.84rem}
+
+/* badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:0.7rem;font-weight:600}
+.bg-gold{background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.28)}
+.bg-green{background:rgba(22,163,74,0.12);color:#4ade80;border:1px solid rgba(22,163,74,0.28)}
+.bg-blue{background:rgba(37,99,235,0.12);color:#60a5fa;border:1px solid rgba(37,99,235,0.28)}
+.bg-purple{background:rgba(168,85,247,0.12);color:#c084fc;border:1px solid rgba(168,85,247,0.28)}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+  <div class="login-card anim-in">
+    <div style="font-size:3.5rem;margin-bottom:8px">🐻</div>
+    <h1 class="serif" style="font-size:1.8rem;color:var(--gold);margin-bottom:4px">Konti</h1>
+    <p style="font-size:0.82rem;opacity:0.5;margin-bottom:24px">Unidad 7 · Inmovilizado Material · PGC España</p>
+    <label style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);opacity:0.7;display:block;margin-bottom:6px;text-align:left">Tu nombre o alias</label>
+    <input id="loginName" type="text" class="input-field" style="font-size:1rem;text-align:center" placeholder="Ej: María García" maxlength="50">
+    <button onclick="doLogin()" class="btn-primary" style="width:100%;margin-top:14px;padding:12px;font-size:1rem">Comenzar Práctica →</button>
+    <p style="font-size:0.72rem;opacity:0.3;margin-top:14px">El contenido ha sido preparado por tu docente</p>
+    <button onclick="openDocente()" style="margin-top:10px;font-size:0.72rem;opacity:0.3;background:none;border:none;color:var(--cream);cursor:pointer">⚙ Acceso Docente</button>
+  </div>
+</div>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📚</div>
+    <div>
+      <div class="logo-text">Konti</div>
+      <div class="logo-sub">Tu tutora de contabilidad</div>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding-bottom:8px">
+    <div class="nav-section">Principal</div>
+    <a class="nav-item active" onclick="showSection('inicio')" id="nav-inicio">
+      <span class="nav-icon">🏠</span> Inicio
+    </a>
+    <a class="nav-item" onclick="showSection('ruta')" id="nav-ruta">
+      <span class="nav-icon">🗺</span> Ruta de aprendizaje
+    </a>
+    <a class="nav-item" onclick="showSection('ejercicios')" id="nav-ejercicios">
+      <span class="nav-icon">📝</span> Ejercicios
+    </a>
+    <div class="nav-section">Competición</div>
+    <a class="nav-item" onclick="showSection('desafios')" id="nav-desafios">
+      <span class="nav-icon">⚡</span> Desafíos
+    </a>
+    <a class="nav-item" onclick="showSection('ranking')" id="nav-ranking">
+      <span class="nav-icon">🏆</span> Ranking
+    </a>
+    <div class="nav-section">Personal</div>
+    <a class="nav-item" onclick="showSection('progreso')" id="nav-progreso">
+      <span class="nav-icon">📊</span> Mi progreso
+    </a>
+    <a class="nav-item" onclick="showSection('recompensas')" id="nav-recompensas">
+      <span class="nav-icon">🎁</span> Recompensas
+    </a>
+  </div>
+
+  <div class="sidebar-tema">
+    <div class="sidebar-tema-label">Tema actual</div>
+    <div class="sidebar-tema-title">Inmovilizado Material<br>Unidad 7</div>
+    <div class="mini-bar"><div class="mini-bar-fill" id="sidebarProgress" style="width:0%"></div></div>
+    <div style="font-size:0.7rem;color:var(--gold);margin-bottom:6px"><span id="sidebarPct">0%</span> completado</div>
+    <a class="ver-ruta-btn" onclick="showSection('ruta')">Ver ruta →</a>
+  </div>
+</aside>
+
+<!-- ══════════ HEADER ══════════ -->
+<header class="app-header" id="appHeader" style="display:none">
+  <div class="header-greeting">¡Hola, <span id="hdrName">—</span>!</div>
+  <div class="racha-badge">🔥 Racha: <span id="hdrRacha">0</span> días</div>
+  <div style="flex:1"></div>
+  <div class="stat-pill">⭐ <span class="val" id="hdrPuntos">0</span><span class="lbl">Puntos</span></div>
+  <div class="stat-pill">💎 <span class="val" id="hdrGemas">0</span><span class="lbl">Gemas</span></div>
+  <div class="stat-pill" id="hdrNivelPill">
+    <span style="font-size:1rem" id="hdrNivelIcon">🐻</span>
+    <div><div style="font-size:0.72rem;font-weight:700" id="hdrNivelNum">Nivel 1</div><div style="font-size:0.62rem;opacity:0.5" id="hdrNivelTitle">Auxiliar</div></div>
+  </div>
+  <div class="header-avatar" id="hdrAvatar" onclick="openDocente()">🐻</div>
+</header>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main-wrap" id="mainWrap" style="display:none">
+
+  <!-- ── COLUMNA CENTRAL ── -->
+  <div class="center-col" id="centerCol">
+
+    <!-- SECCIÓN: INICIO (ejercicio activo) -->
+    <div class="section-view active" id="sec-inicio">
+
+      <!-- Ejercicio card -->
+      <div class="card">
+        <div class="ex-header">
+          <div style="flex:1">
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;opacity:0.45;margin-bottom:4px">
+              Ejercicio en progreso &nbsp;·&nbsp; <span id="retoNum">1 / 4</span>
+              <span id="timerDisplay" class="mono" style="color:var(--gold);margin-left:10px">⏱ 00:00</span>
+            </div>
+            <h2 class="serif" style="font-size:1.2rem;color:var(--cream);margin-bottom:4px" id="retoTitle">Cargando…</h2>
+            <p style="font-size:0.84rem;opacity:0.65" id="retoDesc">—</p>
+          </div>
+          <div class="xp-badge" id="xpBadge">100 XP</div>
+        </div>
+
+        <!-- Datos del reto -->
+        <div id="retoDatos" class="reto-info-box" style="margin:0 16px 12px;display:none">
+          <span style="font-size:1.1rem;flex-shrink:0">ℹ️</span>
+          <span id="retoDatosText"></span>
+        </div>
+
+        <!-- Tabla de asientos -->
+        <div style="padding:0 16px 12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span class="serif" style="font-size:0.82rem;font-weight:600;color:var(--gold)">Libro Diario · Asiento Contable</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span id="balanceStatus" class="mono" style="font-size:0.75rem;opacity:0.6">D: 0,00 · H: 0,00</span>
+              <span id="balanceIcon" style="font-size:1rem">⚖️</span>
+            </div>
+          </div>
+          <div class="balance-wrap" style="margin-bottom:10px">
+            <div class="balance-fill b-ok" id="balanceFill" style="width:100%"></div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="asiento-table">
+              <thead>
+                <tr>
+                  <th style="width:32px">#</th>
+                  <th style="width:88px">Nº Cuenta</th>
+                  <th>Denominación</th>
+                  <th style="width:120px">Debe (€)</th>
+                  <th style="width:120px">Haber (€)</th>
+                  <th style="width:36px"></th>
+                </tr>
+              </thead>
+              <tbody id="asientoBody"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="3" style="text-align:right;font-size:0.72rem;opacity:0.6;padding-right:8px">TOTAL</td>
+                  <td id="totalDebe">0,00</td>
+                  <td id="totalHaber">0,00</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Acciones tabla -->
+          <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button onclick="addRow()" class="btn-secondary" style="font-size:0.8rem;padding:6px 13px">+ Fila</button>
+            <button onclick="clearTable()" class="btn-ghost" style="font-size:0.8rem;padding:6px 12px">🗑 Limpiar</button>
+            <button onclick="askHint('Dame una pista sin darme la solución')" class="btn-ghost" style="font-size:0.8rem;padding:6px 12px;color:#fbbf24;border-color:rgba(251,191,36,0.25)">💡 Pista</button>
+            <div style="flex:1"></div>
+            <button onclick="skipReto()" id="btnSkip" class="btn-skip" style="display:none">↷ Saltar</button>
+            <button onclick="verSolucion()" id="btnSol" class="btn-sol" style="display:none">👁 Ver solución</button>
+            <button onclick="validateAsiento()" id="btnValidar" class="btn-primary" style="padding:9px 22px">Verificar respuesta ✓</button>
+          </div>
+
+          <!-- Feedback validación -->
+          <div id="validationFeedback" style="display:none;margin-top:10px"></div>
+
+          <!-- Amortización toggle -->
+          <div id="amortPanel" style="display:none" class="amort-panel">
+            <div style="font-size:0.78rem;font-weight:600;color:var(--gold);margin-bottom:10px">🔢 Calculadora de Amortización Lineal</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <div>
+                <div style="font-size:0.68rem;opacity:0.5;margin-bottom:3px">Valor inicial (€)</div>
+                <input id="amortValor" type="number" class="input-field" style="font-size:0.82rem;padding:6px 8px" oninput="calcAmort()">
+              </div>
+              <div>
+                <div style="font-size:0.68rem;opacity:0.5;margin-bottom:3px">Valor residual (€)</div>
+                <input id="amortResidual" type="number" class="input-field" style="font-size:0.82rem;padding:6px 8px" oninput="calcAmort()">
+              </div>
+              <div>
+                <div style="font-size:0.68rem;opacity:0.5;margin-bottom:3px">Vida útil (años)</div>
+                <input id="amortVida" type="number" class="input-field" style="font-size:0.82rem;padding:6px 8px" oninput="calcAmort()">
+              </div>
+              <div>
+                <div style="font-size:0.68rem;opacity:0.5;margin-bottom:3px">Años transcurridos</div>
+                <input id="amortAnios" type="number" class="input-field" style="font-size:0.82rem;padding:6px 8px" oninput="calcAmort()">
+              </div>
+            </div>
+            <div id="amortResult" style="display:none;margin-top:8px;background:rgba(0,0,0,0.2);border-radius:6px;padding:10px;font-size:0.82rem" class="mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback WIN animado -->
+      <div id="feedbackWin" style="display:none" class="feedback-win anim-in">
+        <div style="font-size:2.5rem">✅</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:1rem;color:#4ade80;margin-bottom:4px">¡Excelente! 🎉</div>
+          <div style="font-size:0.84rem;opacity:0.8" id="feedbackWinMsg">Correcto.</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="color:var(--gold);font-weight:700;font-size:0.9rem" id="feedbackXP">+100 XP</div>
+          <div style="font-size:0.75rem;color:#4ade80" id="feedbackGemas">+1 💎</div>
+          <div id="rachaExtendida" style="font-size:0.72rem;color:#fb923c;display:none">🔥 Racha extendida</div>
+        </div>
+      </div>
+
+      <!-- Progreso del tema (bottom) -->
+      <div class="card" style="padding:14px 16px">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);opacity:0.6;margin-bottom:12px">Progreso del tema</div>
+        <div class="tema-progress" style="border:none;padding:0;background:none;gap:0" id="temaSteps"></div>
+      </div>
+
+    </div>
+
+    <!-- SECCIÓN: RUTA ── -->
+    <div class="section-view" id="sec-ruta">
+      <div class="card" style="padding:20px">
+        <h2 class="serif" style="font-size:1.2rem;color:var(--gold);margin-bottom:14px">🗺 Ruta de Aprendizaje</h2>
+        <div id="rutaContent" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: EJERCICIOS ── -->
+    <div class="section-view" id="sec-ejercicios">
+      <div class="card" style="padding:20px">
+        <h2 class="serif" style="font-size:1.2rem;color:var(--gold);margin-bottom:4px">📝 Mis Ejercicios</h2>
+        <p style="font-size:0.82rem;opacity:0.5;margin-bottom:14px">Historial de todos los retos realizados</p>
+        <div id="ejerciciosLog" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: DESAFÍOS ── -->
+    <div class="section-view" id="sec-desafios">
+      <div class="card" style="padding:20px">
+        <h2 class="serif" style="font-size:1.2rem;color:var(--gold);margin-bottom:14px">⚡ Desafíos</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="desafiosGrid"></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: RANKING ── -->
+    <div class="section-view" id="sec-ranking">
+      <div class="card" style="padding:20px">
+        <h2 class="serif" style="font-size:1.2rem;color:var(--gold);margin-bottom:14px">🏆 Ranking de Clase</h2>
+        <p style="font-size:0.78rem;opacity:0.4;margin-bottom:12px">Los ranking se actualizan al finalizar la práctica</p>
+        <table class="rank-table">
+          <thead><tr><th>#</th><th>Alumno</th><th>Puntos</th><th>Precisión</th><th>Nivel</th></tr></thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: PROGRESO ── -->
+    <div class="section-view" id="sec-progreso">
+      <div class="card" style="padding:20px">
+        <h2 class="serif" style="font-size:1.2rem;color:var(--gold);margin-bottom:14px">📊 Mi Progreso</h2>
+        <div id="progresoContent"></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: RECOMPENSAS ── -->
+    <div class="section-view" id="sec-recompensas">
+      <div class="card" style="padding:20px">
+        <h2 class="serif" style="font-size:1.2rem;color:var(--gold);margin-bottom:14px">🎁 Recompensas</h2>
+        <div id="recompensasGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"></div>
+      </div>
+    </div>
+
+  </div><!-- /center-col -->
+
+  <!-- ── COLUMNA DERECHA: TUTOR ── -->
+  <div class="right-col">
+
+    <!-- Tutor header -->
+    <div class="tutor-header">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">🐻</div>
+        <div style="flex:1">
+          <div style="font-size:0.88rem;font-weight:600">Tu tutor IA: <span style="color:var(--gold)">Konti</span>
+            <span id="iaBusy" style="display:none;margin-left:8px"><span class="typing-dots"><span></span><span></span><span></span></span></span>
+          </div>
+          <div style="font-size:0.68rem;color:#6b7280">Tutora socrática · PGC España</div>
+        </div>
+        <button onclick="openDocente()" style="font-size:0.7rem;color:#9ca3af;background:none;border:none;cursor:pointer">⚙</button>
+      </div>
+      <!-- Dominio -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:0.72rem;color:#6b7280">Nivel de dominio</span>
+        <span style="font-size:0.72rem;color:#a07830;font-weight:600" id="dominioNivel">Auxiliar en Prácticas</span>
+      </div>
+      <div style="font-size:1.4rem;font-weight:700;color:#22c55e;line-height:1" id="dominioPct">0%</div>
+      <div class="dominio-bar"><div class="dominio-fill" id="dominioFill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Avatar evolución -->
+    <div class="avatar-evolution" id="avatarEvolution"></div>
+
+    <!-- Chat mensajes -->
+    <div class="chat-msgs" id="chatContainer"></div>
+
+    <!-- Chat input -->
+    <div class="chat-input-wrap">
+      <div style="display:flex;gap:8px">
+        <input id="chatInput" type="text" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:7px;color:#1a2a3a;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:0.875rem;width:100%;outline:none" placeholder="Escribe tu duda a Konti…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()" class="btn-primary" style="padding:9px 14px;flex-shrink:0">→</button>
+      </div>
+      <div class="quick-btns">
+        <button class="q-btn" onclick="askHint('¿Qué cuentas debo usar en este asiento?')">💡 Cuentas</button>
+        <button class="q-btn" onclick="askHint('¿Cómo calculo el IVA aquí?')">📐 IVA</button>
+        <button class="q-btn" onclick="askHint('Explícame el razonamiento paso a paso')">📖 Guía</button>
+        <button class="q-btn" onclick="toggleAmort()">🔢 Amort.</button>
+        <button class="q-btn" onclick="showCuentasRef()">📋 Cuentas</button>
+      </div>
+    </div>
+
+  </div><!-- /right-col -->
+
+</div><!-- /main-wrap -->
+
+<!-- ══════════ MODAL DOCENTE ══════════ -->
+<div id="modalDocente" class="modal-ov" style="display:none">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <h2 class="serif" style="font-size:1.1rem;color:var(--gold)">Panel Docente</h2>
+      <button onclick="closeDocente()" class="btn-ghost" style="padding:4px 10px;font-size:0.8rem">✕</button>
+    </div>
+    <div id="docenteLogin">
+      <p style="font-size:0.84rem;opacity:0.55;margin-bottom:12px">Acceso exclusivo para el/la docente</p>
+      <input id="docentePass" type="password" class="input-field" style="margin-bottom:10px" placeholder="Contraseña docente">
+      <button onclick="docenteAuthFn()" class="btn-primary" style="width:100%">Acceder</button>
+    </div>
+    <div id="docentePanel" style="display:none">
+      <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+        <button onclick="docenteTab('config')" class="tab-btn active" id="tab-config">⚙ Config</button>
+        <button onclick="docenteTab('content')" class="tab-btn" id="tab-content">📄 PDF</button>
+        <button onclick="docenteTab('logs')" class="tab-btn" id="tab-logs">📊 Logs</button>
+      </div>
+      <div id="tabConfig">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <label style="font-size:0.72rem;color:var(--gold);opacity:0.7;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.08em">Anthropic API Key</label>
+            <input id="cfgApiKey" type="password" class="input-field" placeholder="sk-ant-...">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label style="font-size:0.72rem;opacity:0.5;display:block;margin-bottom:3px">IVA (%)</label>
+              <input id="cfgIva" type="number" class="input-field" value="21">
+            </div>
+            <div>
+              <label style="font-size:0.72rem;opacity:0.5;display:block;margin-bottom:3px">% Terreno inmuebles</label>
+              <input id="cfgTerreno" type="number" class="input-field" value="20">
+            </div>
+            <div>
+              <label style="font-size:0.72rem;opacity:0.5;display:block;margin-bottom:3px">Nº ejercicios base</label>
+              <input id="cfgEjercicios" type="number" class="input-field" value="4">
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;padding-top:18px">
+              <input type="checkbox" id="cfgSorpresa" checked style="accent-color:var(--gold)">
+              <label for="cfgSorpresa" style="font-size:0.78rem">Ejercicios sorpresa</label>
+            </div>
+          </div>
+          <button onclick="saveConfig()" class="btn-primary" style="width:100%">Guardar Configuración</button>
+          <div id="cfgMsg" style="display:none;font-size:0.78rem;text-align:center"></div>
+        </div>
+      </div>
+      <div id="tabContent" style="display:none">
+
+        <!-- Subir PDF -->
+        <div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.2);border-radius:8px;padding:12px;margin-bottom:12px">
+          <div style="font-size:0.78rem;font-weight:600;color:var(--gold);margin-bottom:6px">📎 Subir PDF (recomendado)</div>
+          <p style="font-size:0.72rem;opacity:0.5;margin-bottom:8px">El PDF se envía a Claude una sola vez al inicio de cada sesión del alumno. No se reenvía en cada pregunta.</p>
+          <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none" onchange="onPdfSelected(this)">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button onclick="document.getElementById('pdfFileInput').click()" class="btn-secondary" style="font-size:0.78rem;padding:6px 12px">📂 Seleccionar PDF</button>
+            <button onclick="checkPdfCache()" class="btn-ghost" style="font-size:0.72rem;padding:5px 10px">🔍 Ver estado</button>
+            <span id="pdfFileName" style="font-size:0.75rem;opacity:0.5">Ningún archivo seleccionado</span>
+          </div>
+          <div id="pdfUploadBar" style="display:none;margin-top:8px">
+            <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden">
+              <div id="pdfUploadFill" style="height:100%;background:var(--gold);border-radius:2px;width:0%;transition:width 0.3s"></div>
+            </div>
+            <div id="pdfUploadMsg" style="font-size:0.72rem;opacity:0.6;margin-top:4px">Procesando…</div>
+          </div>
+          <div id="pdfStatus" style="display:none;font-size:0.75rem;margin-top:6px"></div>
+        </div>
+
+        <!-- O texto pegado -->
+        <div style="font-size:0.78rem;opacity:0.5;margin-bottom:6px">— o pega texto del PDF —</div>
+        <textarea id="contentTextarea" class="input-field" style="height:130px;resize:vertical" placeholder="Texto extraído del PDF…"></textarea>
+        <button onclick="saveContent()" class="btn-primary" style="width:100%;margin-top:8px">Guardar Texto</button>
+        <div id="contentMsg" style="display:none;font-size:0.78rem;text-align:center;margin-top:6px"></div>
+      </div>
+      <div id="tabLogs" style="display:none">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <button onclick="loadLogs()" class="btn-secondary" style="font-size:0.78rem;padding:6px 12px">🔄 Actualizar</button>
+          <a id="exportLink" class="btn-primary" style="font-size:0.78rem;padding:6px 12px;text-decoration:none" target="_blank">⬇ CSV</a>
+          <button onclick="openFinish()" class="btn-danger">Terminar práctica</button>
+        </div>
+        <div id="logsContainer" style="font-size:0.75rem;max-height:200px;overflow-y:auto;font-family:'DM Mono',monospace;opacity:0.7"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL FINAL ══════════ -->
+<div id="modalFinish" class="modal-ov" style="display:none">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:4rem;margin-bottom:10px" id="finishEmoji">🏆</div>
+    <h2 class="serif" style="font-size:1.6rem;color:var(--gold);margin-bottom:4px">Práctica Completada</h2>
+    <p style="font-size:0.84rem;opacity:0.55;margin-bottom:18px" id="finishSubtitle">¡Buen trabajo!</p>
+    <div class="card" style="padding:14px;text-align:left;margin-bottom:16px" id="finishStats"></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="downloadCSV()" class="btn-primary" style="flex:1">⬇ Descargar Informe CSV</button>
+      <button onclick="location.reload()" class="btn-secondary" style="flex:1">Nueva Sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL SOLUCIÓN ══════════ -->
+<div id="modalSol" class="modal-ov" style="display:none">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 class="serif" style="color:var(--gold)">Solución del ejercicio</h3>
+      <button onclick="document.getElementById('modalSol').style.display='none'" class="btn-ghost" style="padding:4px 10px">✕</button>
+    </div>
+    <div id="solContent" style="font-size:0.84rem;line-height:1.7"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIGURACIÓN Y ESTADO
+// ═══════════════════════════════════════════════
+const API_BASE = (()=>{
+  const h = window.location.hostname;
+  // En Railway/producción, el backend y frontend están en el mismo origen
+  return window.location.origin;
+})();
+
+const CUENTAS_PGC = [
+  {num:'210',nom:'Terrenos y bienes naturales'},
+  {num:'211',nom:'Construcciones'},
+  {num:'213',nom:'Maquinaria'},
+  {num:'216',nom:'Mobiliario'},
+  {num:'217',nom:'Equipos para procesos de información'},
+  {num:'218',nom:'Elementos de transporte'},
+  {num:'239',nom:'Anticipos para inmovilizaciones materiales'},
+  {num:'281',nom:'Amortización acumulada del inmovilizado material'},
+  {num:'400',nom:'Proveedores'},
+  {num:'410',nom:'Acreedores por prestaciones de servicios'},
+  {num:'471',nom:'Organismos de la S.S., acreedores'},
+  {num:'472',nom:'H.P., IVA soportado'},
+  {num:'477',nom:'H.P., IVA repercutido'},
+  {num:'523',nom:'Proveedores de inmovilizado a c/p'},
+  {num:'525',nom:'Efectos a pagar a c/p'},
+  {num:'171',nom:'Deudas a l/p con entidades de crédito'},
+  {num:'173',nom:'Proveedores de inmovilizado a l/p'},
+  {num:'175',nom:'Efectos a pagar a l/p'},
+  {num:'570',nom:'Caja, €'},
+  {num:'572',nom:'Bancos e instituciones de crédito c/c'},
+  {num:'671',nom:'Pérdidas procedentes del inmovilizado material'},
+  {num:'678',nom:'Gastos excepcionales'},
+  {num:'681',nom:'Amortización del inmovilizado material'},
+  {num:'771',nom:'Beneficios procedentes del inmovilizado material'},
+  // Subcuentas de amortización acumulada por tipo (usadas en bajas)
+  {num:'2813',nom:'Amortización acumulada de maquinaria'},
+  {num:'2816',nom:'Amortización acumulada del mobiliario'},
+  {num:'2817',nom:'Amortización acumulada de equipos para procesos de información'},
+  {num:'2818',nom:'Amortización acumulada de elementos de transporte'},
+  {num:'2812',nom:'Amortización acumulada de instalaciones técnicas'},
+  // Créditos por enajenación
+  {num:'543',nom:'Créditos a c/p por enajenación de inmovilizado'},
+  {num:'253',nom:'Créditos a l/p por enajenación de inmovilizado'},
+];
+
+const NIVELES = [
+  {id:1, nombre:'Auxiliar en Prácticas', img:'img/oso1.png', emoji:'🐻',        xpMin:0},
+  {id:2, nombre:'Técnico Contable',      img:'img/oso2.png', emoji:'🐻‍❄️',     xpMin:150},
+  {id:3, nombre:'Especialista Activos',  img:'img/oso3.png', emoji:'🧸',         xpMin:350},
+  {id:4, nombre:'Director Contabilidad', img:'img/oso4.png', emoji:'👑🐻',       xpMin:600},
+  {id:5, nombre:'Maestro del PGC',       img:'img/oso5.png', emoji:'🎓🐻',       xpMin:1000},
+];
+
+const STEPS_TEMA = ['Compra básica','Descuentos','Anticipos','Inmuebles','Amort. simple','Amort. coef.','Venta beneficio','Venta pérdida','Caso complejo','Siniestro'];
+const DESAFIOS_BASE = [
+  {id:'d1',titulo:'Sin pistas',desc:'Completa un ejercicio sin pedir ninguna pista',icono:'🎯',xp:50},
+  {id:'d2',titulo:'Velocista',desc:'Resuelve un reto en menos de 2 minutos',icono:'⚡',xp:30},
+  {id:'d3',titulo:'Perfección',desc:'Consigue 3 ejercicios seguidos al primer intento',icono:'💎',xp:100},
+  {id:'d4',titulo:'Maestro inmuebles',desc:'Resuelve el ejercicio de inmuebles sin errores',icono:'🏗️',xp:60},
+];
+const RECOMPENSAS_BASE = [
+  {id:'r1',titulo:'Primera cuenta',desc:'Completa tu primer asiento',icono:'📝',desbloqueada:false},
+  {id:'r2',titulo:'Sin IVA mal',desc:'5 ejercicios sin error de IVA',icono:'🧾',desbloqueada:false},
+  {id:'r3',titulo:'Racha de 3',desc:'3 días seguidos practicando',icono:'🔥',desbloqueada:false},
+  {id:'r4',titulo:'Nivel 2',desc:'Alcanza el nivel Técnico Contable',icono:'🐻‍❄️',desbloqueada:false},
+  {id:'r5',titulo:'Experto amort.',desc:'3 amortizaciones correctas',icono:'📊',desbloqueada:false},
+  {id:'r6',titulo:'Maestro',desc:'Completa el ejercicio de nivel Maestro',icono:'🎓',desbloqueada:false},
+];
+
+let state = {
+  alumno: '',
+  config: {iva:21, ratioTerreno:20, numEjerciciosBase:4, ejerciciosSorpresa:true},
+  docContent: '',
+  retos: [],
+  retoActual: 0,
+  intentosFallidos: 0,  // intentos fallidos en el reto actual
+  erroresGlobales: [],
+  startTime: null,
+  retoStartTime: null,
+  chatHistory: [],
+  logs: [],
+  puntos: 0,
+  gemas: 0,
+  xp: 0,
+  nivel: 1,
+  racha: 0,
+  precisionAcum: [],
+  tiempos: [],
+  retosCompletados: [],
+  docenteOk: false,
+  pdfContexto: '',
+  desafios: DESAFIOS_BASE.map(d=>({...d,completado:false})),
+  recompensas: RECOMPENSAS_BASE.map(r=>({...r})),
+};
+
+// ═══════════════════════════════════════════════
+// RETOS BASE
+// ═══════════════════════════════════════════════
+function getRetosBase(cfg){
+  const iva=cfg.iva||21;
+
+  // ── Cálculos reto 1 ──────────────────────────
+  const r1_base=12000, r1_iva=+(r1_base*iva/100).toFixed(2);
+  const r1_contado=+(r1_base*(1+iva/100)*0.5).toFixed(2);
+  const r1_credito=+(r1_base*(1+iva/100)*0.5).toFixed(2);
+
+  // ── Cálculos reto 2 ──────────────────────────
+  const r2_precio=18500, r2_dto=+(18500*0.05).toFixed(2);
+  const r2_neto=+(r2_precio-r2_dto).toFixed(2);
+  const r2_trans=320, r2_seg=180;
+  const r2_base=+(r2_neto+r2_trans+r2_seg).toFixed(2);
+  const r2_iva=+(r2_base*iva/100).toFixed(2);
+  const r2_total=+(r2_base+r2_iva).toFixed(2);
+
+  // ── Cálculos reto 3 (anticipo) ───────────────
+  const r3_anticipo=5000, r3_ivaAnticipo=+(5000*iva/100).toFixed(2);
+  const r3_totalAnticipo=+(r3_anticipo+r3_ivaAnticipo).toFixed(2);
+  const r3_precioFinal=32000;
+  const r3_ivaFinal=+(r3_precioFinal*iva/100).toFixed(2);
+  const r3_pendiente=+(r3_precioFinal*(1+iva/100)-r3_totalAnticipo).toFixed(2);
+
+  // ── Cálculos reto 4 (inmueble) ───────────────
+  const r4_total=195000;
+  const r4_terreno=+(r4_total*0.55).toFixed(2);  // 55% terreno
+  const r4_const=+(r4_total*0.45).toFixed(2);     // 45% construcción
+  const r4_iva=+(r4_const*iva/100).toFixed(2);
+  const r4_banco=+(r4_total/2).toFixed(2);
+  const r4_lp=+((r4_total+r4_iva)/2).toFixed(2);
+
+  // ── Cálculos reto 5 (amortización simple) ────
+  const r5_valor=25000, r5_residual=5000, r5_vida=4;
+  const r5_cuota=+((r5_valor-r5_residual)/r5_vida).toFixed(2); // 5000/año
+
+  // ── Cálculos reto 6 (amort. proporcional) ────
+  const r6_valor=2700, r6_residual=0, r6_coef=0.25;
+  const r6_cuotaAnual=+(r6_valor*r6_coef).toFixed(2);      // 675/año
+  const r6_cuota9m=+(r6_cuotaAnual*9/12).toFixed(2);       // 506,25 (9 meses)
+
+  // ── Cálculos reto 7 (venta con beneficio) ────
+  const r7_valorAdq=8000, r7_amortAcum=5500;
+  const r7_vnc=+(r7_valorAdq-r7_amortAcum).toFixed(2);     // 2500
+  const r7_venta=3800, r7_ivaVenta=+(r7_venta*iva/100).toFixed(2);
+  const r7_cobro=+(r7_venta+r7_ivaVenta).toFixed(2);
+  const r7_benef=+(r7_venta-r7_vnc).toFixed(2);            // 1300
+
+  // ── Cálculos reto 8 (venta con pérdida) ──────
+  const r8_valorAdq=15000, r8_amortAcum=8000;
+  const r8_vnc=+(r8_valorAdq-r8_amortAcum).toFixed(2);     // 7000
+  const r8_venta=5500, r8_ivaVenta=+(r8_venta*iva/100).toFixed(2);
+  const r8_cobro=+(r8_venta+r8_ivaVenta).toFixed(2);
+  const r8_perdida=+(r8_vnc-r8_venta).toFixed(2);          // 1500
+
+  // ── Cálculos reto 9 (instalación compleja) ───
+  const r9_precio=28600, r9_dto=+(28600*0.06).toFixed(2);
+  const r9_neto=+(r9_precio-r9_dto).toFixed(2);
+  const r9_residual=1500;
+  const r9_iva=+(r9_neto*iva/100).toFixed(2);
+  const r9_total=+(r9_neto+r9_iva).toFixed(2);
+
+  // ── Cálculos reto 10 (siniestro 678) ─────────
+  const r10_valorAdq=65000, r10_amortAcum=37000;
+  const r10_vnc=+(r10_valorAdq-r10_amortAcum).toFixed(2);  // 28000
+
+  return [
+    // ─────────────────────────────────────────────
+    // RETO 1 — Compra simple: lo más básico
+    // ─────────────────────────────────────────────
+    {
+      id:1, xp:80,
+      titulo:'Compra de maquinaria — operación básica',
+      descripcion:`La empresa adquiere una máquina envasadora por ${r1_base.toLocaleString('es-ES')} €. IVA del ${iva}%. Paga la mitad al contado por banco y la otra mitad queda pendiente a corto plazo (proveedor de inmovilizado).`,
+      datos:{precioFactura:r1_base, iva, contadoPct:50},
+      tipo:'compra_maquinaria',
+      solucion:{
+        debe:['213','472'], haber:['572','523'],
+        importesDebe:{'213':r1_base,'472':r1_iva},
+        importesHaber:{'572':r1_contado,'523':r1_credito},
+        descripcion:`213: ${r1_base}€ | 472: ${r1_iva}€ | 572: ${r1_contado}€ | 523: ${r1_credito}€`
+      },
+      pistas:[
+        `La maquinaria se registra en la cuenta 213 "Maquinaria" por el precio de factura: ${r1_base.toLocaleString('es-ES')} €.`,
+        `El IVA (${iva}%) se registra aparte en la cuenta 472 "H.P., IVA soportado": ${r1_iva.toLocaleString('es-ES')} €.`,
+        `La mitad se paga por banco (572 Haber: ${r1_contado.toLocaleString('es-ES')} €). La otra mitad queda en 523 "Proveedores de inmovilizado a c/p" (Haber: ${r1_credito.toLocaleString('es-ES')} €).`,
+        `Comprueba que Debe = Haber antes de validar.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 2 — Compra con descuento y gastos adicionales
+    // ─────────────────────────────────────────────
+    {
+      id:2, xp:100,
+      titulo:'Compra de maquinaria con descuento y gastos',
+      descripcion:`La empresa compra maquinaria por ${r2_precio.toLocaleString('es-ES')} €. En la factura figura un descuento comercial del 5%. Gastos de transporte: ${r2_trans} € y seguro: ${r2_seg} €. IVA del ${iva}%. La operación se paga íntegramente al contado por banco.`,
+      datos:{precioFactura:r2_precio, descuento:5, transporte:r2_trans, seguro:r2_seg, iva},
+      tipo:'compra_maquinaria',
+      solucion:{
+        debe:['213','472'], haber:['572'],
+        importesDebe:{'213':r2_base,'472':r2_iva},
+        importesHaber:{'572':r2_total},
+        descripcion:`213: ${r2_base}€ | 472: ${r2_iva}€ | 572: ${r2_total}€`
+      },
+      pistas:[
+        `El descuento comercial SIEMPRE se resta antes de calcular el IVA. Precio neto = ${r2_precio} − ${r2_dto} = ${r2_neto} €.`,
+        `El precio de adquisición incluye todos los gastos hasta poner el bien en funcionamiento: ${r2_neto} + ${r2_trans} + ${r2_seg} = ${r2_base} €.`,
+        `El IVA (${iva}%) se calcula sobre la base imponible: ${r2_base} × ${iva}% = ${r2_iva} €. Total a pagar: ${r2_total} €.`,
+        `Al pagarse todo al contado, solo hay una cuenta en el Haber: 572 Bancos c/c por ${r2_total} €.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 3 — Anticipo + compra final
+    // ─────────────────────────────────────────────
+    {
+      id:3, xp:130,
+      titulo:'Anticipo y adquisición de instalación técnica',
+      descripcion:`La empresa envía un anticipo de ${r3_anticipo.toLocaleString('es-ES')} € + IVA (${iva}%) al proveedor por banco. Posteriormente recibe la instalación técnica con factura final de ${r3_precioFinal.toLocaleString('es-ES')} € + IVA. Compensa el anticipo y el resto queda pendiente a largo plazo. Registra el asiento del ANTICIPO.`,
+      datos:{anticipo:r3_anticipo, iva, precioFinal:r3_precioFinal},
+      tipo:'anticipo',
+      solucion:{
+        debe:['239','472'], haber:['572'],
+        importesDebe:{'239':r3_anticipo,'472':r3_ivaAnticipo},
+        importesHaber:{'572':r3_totalAnticipo},
+        descripcion:`239: ${r3_anticipo}€ | 472: ${r3_ivaAnticipo}€ | 572: ${r3_totalAnticipo}€`
+      },
+      pistas:[
+        `Un anticipo es una entrega a cuenta al proveedor antes de recibir el bien. Se usa la cuenta 239 "Anticipos para inmovilizaciones materiales".`,
+        `El IVA del anticipo también se soporta en el momento del pago: 472 H.P. IVA soportado por ${r3_ivaAnticipo} €.`,
+        `El total que sale del banco es: ${r3_anticipo} + ${r3_ivaAnticipo} = ${r3_totalAnticipo} €.`,
+        `En el Debe: 239 (${r3_anticipo}€) y 472 (${r3_ivaAnticipo}€). En el Haber: 572 Bancos (${r3_totalAnticipo}€).`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 4 — Inmueble: separar terreno/construcción
+    // ─────────────────────────────────────────────
+    {
+      id:4, xp:150,
+      titulo:'Compra de local comercial (terreno y construcción)',
+      descripcion:`La empresa compra un local por ${r4_total.toLocaleString('es-ES')} €. El 55% corresponde al terreno (cuenta 210) y el 45% a la construcción (cuenta 211). IVA del ${iva}% solo sobre la construcción. Se paga la mitad al contado por banco y el resto queda pendiente a largo plazo.`,
+      datos:{precioTotal:r4_total, ratioTerreno:55, iva},
+      tipo:'compra_inmueble',
+      solucion:{
+        debe:['210','211','472'], haber:['572','173'],
+        importesDebe:{'210':r4_terreno,'211':r4_const,'472':r4_iva},
+        importesHaber:{'572':r4_banco,'173':r4_lp},
+        descripcion:`210: ${r4_terreno}€ | 211: ${r4_const}€ | 472: ${r4_iva}€ | 572: ${r4_banco}€ | 173: ${r4_lp}€`
+      },
+      pistas:[
+        `OBLIGATORIO separar terreno y construcción. 210 Terrenos: 55% de ${r4_total.toLocaleString('es-ES')} = ${r4_terreno.toLocaleString('es-ES')} €. 211 Construcciones: 45% = ${r4_const.toLocaleString('es-ES')} €.`,
+        `El IVA (${iva}%) se aplica SOLO sobre la construcción: ${r4_const.toLocaleString('es-ES')} × ${iva}% = ${r4_iva.toLocaleString('es-ES')} €. El terreno no lleva IVA deducible.`,
+        `Mitad al contado por banco (572): ${r4_banco.toLocaleString('es-ES')} €. Mitad a largo plazo (173 Proveedores inmovilizado l/p): ${r4_lp.toLocaleString('es-ES')} €.`,
+        `Recuerda: el terreno NUNCA se amortiza. Solo se amortiza la construcción.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 5 — Amortización lineal básica (año completo)
+    // ─────────────────────────────────────────────
+    {
+      id:5, xp:100,
+      titulo:'Amortización lineal — año completo',
+      descripcion:`La empresa adquirió maquinaria el 1 de enero por ${r5_valor.toLocaleString('es-ES')} €. Valor residual estimado: ${r5_residual.toLocaleString('es-ES')} €. Vida útil: ${r5_vida} años. Registra la cuota de amortización anual del primer año (método lineal).`,
+      datos:{valorAdquisicion:r5_valor, valorResidual:r5_residual, vidaUtil:r5_vida},
+      tipo:'amortizacion',
+      solucion:{
+        debe:['681'], haber:['281'],
+        cuota:r5_cuota,
+        importesDebe:{'681':r5_cuota},
+        importesHaber:{'281':r5_cuota},
+        descripcion:`681: ${r5_cuota}€ | 281: ${r5_cuota}€`
+      },
+      pistas:[
+        `Amortización lineal: Cuota anual = (Valor inicial − Valor residual) / Vida útil.`,
+        `Cuota = (${r5_valor.toLocaleString('es-ES')} − ${r5_residual.toLocaleString('es-ES')}) / ${r5_vida} = ${r5_cuota.toLocaleString('es-ES')} €/año.`,
+        `Cuenta del DEBE: 681 "Amortización del inmovilizado material" → recoge el GASTO del ejercicio.`,
+        `Cuenta del HABER: 281 "Amortización acumulada del inmovilizado material" → corrige el valor del activo en balance.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 6 — Amortización con coeficiente de tabla y proporcionalidad
+    // ─────────────────────────────────────────────
+    {
+      id:6, xp:130,
+      titulo:'Amortización con coeficiente máximo y proporcionalidad',
+      descripcion:`La empresa adquiere un ordenador el 1 de abril por ${r6_valor.toLocaleString('es-ES')} €, sin valor residual. Aplica el coeficiente lineal máximo según tablas fiscales (${r6_coef*100}% para equipos para procesos de información). Registra la amortización desde la fecha de compra hasta el 31 de diciembre.`,
+      datos:{valorAdquisicion:r6_valor, valorResidual:0, coeficiente:r6_coef*100, meses:9},
+      tipo:'amortizacion',
+      solucion:{
+        debe:['681'], haber:['281'],
+        cuota:r6_cuota9m,
+        importesDebe:{'681':r6_cuota9m},
+        importesHaber:{'281':r6_cuota9m},
+        descripcion:`681: ${r6_cuota9m}€ | 281: ${r6_cuota9m}€`
+      },
+      pistas:[
+        `Cuota anual = Valor × Coeficiente = ${r6_valor} × ${r6_coef} = ${r6_cuotaAnual} €/año.`,
+        `El elemento lleva 9 meses (abril a diciembre). Hay que proporcionar: ${r6_cuotaAnual} × (9/12) = ${r6_cuota9m} €.`,
+        `Las cuentas son las mismas: 681 al Debe y 281 al Haber, pero el importe es proporcional a los meses de uso.`,
+        `Recuerda: según el PGC, los elementos se amortizan los días/meses que han permanecido en la empresa ese ejercicio.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 7 — Venta con beneficio
+    // ─────────────────────────────────────────────
+    {
+      id:7, xp:160,
+      titulo:'Venta de elemento de transporte con beneficio',
+      descripcion:`La empresa vende una furgoneta por ${r7_venta.toLocaleString('es-ES')} € + IVA (${iva}%), cobrando al contado por banco. La furgoneta costó ${r7_valorAdq.toLocaleString('es-ES')} € y tiene una amortización acumulada de ${r7_amortAcum.toLocaleString('es-ES')} €. Registra la baja completa y determina el resultado.`,
+      datos:{valorAdq:r7_valorAdq, amortAcum:r7_amortAcum, precioVenta:r7_venta, iva, vnc:r7_vnc},
+      tipo:'baja_venta',
+      solucion:{
+        debe:['2818','572'], haber:['218','477','771'],
+        importesDebe:{'2818':r7_amortAcum,'572':r7_cobro},
+        importesHaber:{'218':r7_valorAdq,'477':r7_ivaVenta,'771':r7_benef},
+        vnc:r7_vnc, resultado:'beneficio', beneficio:r7_benef,
+        descripcion:`DEBE: 2818 ${r7_amortAcum}€, 572 ${r7_cobro}€ | HABER: 218 ${r7_valorAdq}€, 477 ${r7_ivaVenta}€, 771 ${r7_benef}€`
+      },
+      pistas:[
+        `Valor Neto Contable (VNC) = Valor adquisición − Amortización acumulada = ${r7_valorAdq.toLocaleString('es-ES')} − ${r7_amortAcum.toLocaleString('es-ES')} = ${r7_vnc.toLocaleString('es-ES')} €.`,
+        `Precio venta (${r7_venta.toLocaleString('es-ES')} €) > VNC (${r7_vnc.toLocaleString('es-ES')} €) → BENEFICIO de ${r7_benef.toLocaleString('es-ES')} € → cuenta 771 en el Haber.`,
+        `Da de baja: 218 Elementos de transporte al Haber (${r7_valorAdq.toLocaleString('es-ES')} €) y 2818 Amortización acumulada al Debe (${r7_amortAcum.toLocaleString('es-ES')} €).`,
+        `Cobro por banco: 572 al Debe por ${r7_cobro.toLocaleString('es-ES')} €. IVA repercutido: 477 al Haber por ${r7_ivaVenta.toLocaleString('es-ES')} €.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 8 — Venta con pérdida
+    // ─────────────────────────────────────────────
+    {
+      id:8, xp:160,
+      titulo:'Venta de mobiliario con pérdida',
+      descripcion:`La empresa vende mobiliario de oficina por ${r8_venta.toLocaleString('es-ES')} € + IVA (${iva}%), cobrando al contado por banco. El mobiliario costó ${r8_valorAdq.toLocaleString('es-ES')} € y tiene una amortización acumulada de ${r8_amortAcum.toLocaleString('es-ES')} €. Registra la baja completa y determina el resultado.`,
+      datos:{valorAdq:r8_valorAdq, amortAcum:r8_amortAcum, precioVenta:r8_venta, iva, vnc:r8_vnc},
+      tipo:'baja_venta',
+      solucion:{
+        debe:['2816','572','671'], haber:['216','477'],
+        importesDebe:{'2816':r8_amortAcum,'572':r8_cobro,'671':r8_perdida},
+        importesHaber:{'216':r8_valorAdq,'477':r8_ivaVenta},
+        vnc:r8_vnc, resultado:'perdida', perdida:r8_perdida,
+        descripcion:`DEBE: 2816 ${r8_amortAcum}€, 572 ${r8_cobro}€, 671 ${r8_perdida}€ | HABER: 216 ${r8_valorAdq}€, 477 ${r8_ivaVenta}€`
+      },
+      pistas:[
+        `VNC = ${r8_valorAdq.toLocaleString('es-ES')} − ${r8_amortAcum.toLocaleString('es-ES')} = ${r8_vnc.toLocaleString('es-ES')} €.`,
+        `Precio venta (${r8_venta.toLocaleString('es-ES')} €) < VNC (${r8_vnc.toLocaleString('es-ES')} €) → PÉRDIDA de ${r8_perdida.toLocaleString('es-ES')} € → cuenta 671 "Pérdidas procedentes del inmovilizado material" en el DEBE.`,
+        `Da de baja: 216 Mobiliario al Haber (${r8_valorAdq.toLocaleString('es-ES')} €) y 2816 Amortización acumulada del mobiliario al Debe (${r8_amortAcum.toLocaleString('es-ES')} €).`,
+        `La pérdida va al DEBE (es un gasto). El IVA repercutido 477 va al HABER por ${r8_ivaVenta.toLocaleString('es-ES')} €.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 9 — Caso complejo del libro (descuento + varios gastos + crédito l/p)
+    // ─────────────────────────────────────────────
+    {
+      id:9, xp:200,
+      titulo:'Compra compleja de maquinaria con descuento y financiación',
+      descripcion:`La empresa Fabripan compra maquinaria el 15 de mayo por ${r9_precio.toLocaleString('es-ES')} €. En la factura figura un descuento comercial del 6%. IVA del ${iva}%. La operación se paga mediante transferencia bancaria. El valor residual es ${r9_residual.toLocaleString('es-ES')} € (necesario para calcular amortizaciones futuras, pero no para este asiento).`,
+      datos:{precioFactura:r9_precio, descuento:6, iva, valorResidual:r9_residual},
+      tipo:'compra_maquinaria',
+      solucion:{
+        debe:['213','472'], haber:['572'],
+        importesDebe:{'213':r9_neto,'472':r9_iva},
+        importesHaber:{'572':r9_total},
+        descripcion:`213: ${r9_neto}€ | 472: ${r9_iva}€ | 572: ${r9_total}€`
+      },
+      pistas:[
+        `Descuento comercial 6% sobre ${r9_precio.toLocaleString('es-ES')} € = ${r9_dto.toLocaleString('es-ES')} €. Precio neto = ${r9_neto.toLocaleString('es-ES')} €.`,
+        `El IVA (${iva}%) se aplica sobre el precio NETO (después del descuento): ${r9_neto.toLocaleString('es-ES')} × ${iva}% = ${r9_iva.toLocaleString('es-ES')} €.`,
+        `Total a pagar por banco: ${r9_neto.toLocaleString('es-ES')} + ${r9_iva.toLocaleString('es-ES')} = ${r9_total.toLocaleString('es-ES')} €.`,
+        `El valor residual (${r9_residual.toLocaleString('es-ES')} €) no afecta al asiento de compra, solo se usa para calcular la base amortizable futura.`,
+      ]
+    },
+    // ─────────────────────────────────────────────
+    // RETO 10 — Siniestro / gasto excepcional (678)
+    // ─────────────────────────────────────────────
+    {
+      id:10, xp:250, sorpresa:false,
+      titulo:'Siniestro: incendio inutiliza la maquinaria',
+      descripcion:`La empresa Fabripan sufre un incendio que deja una máquina completamente inservible. La máquina costó ${r10_valorAdq.toLocaleString('es-ES')} € y en el momento del incendio la amortización acumulada asciende a ${r10_amortAcum.toLocaleString('es-ES')} €. Registra la baja del elemento.`,
+      datos:{valorAdq:r10_valorAdq, amortAcum:r10_amortAcum, vnc:r10_vnc},
+      tipo:'siniestro',
+      solucion:{
+        debe:['2813','678'], haber:['213'],
+        importesDebe:{'2813':r10_amortAcum,'678':r10_vnc},
+        importesHaber:{'213':r10_valorAdq},
+        vnc:r10_vnc,
+        descripcion:`DEBE: 2813 ${r10_amortAcum}€, 678 ${r10_vnc}€ | HABER: 213 ${r10_valorAdq}€`
+      },
+      pistas:[
+        `El incendio inutiliza el bien → hay que dar de baja la máquina: 213 Maquinaria al HABER por ${r10_valorAdq.toLocaleString('es-ES')} €.`,
+        `La amortización acumulada también se cancela: 2813 Amortización acumulada de maquinaria al DEBE por ${r10_amortAcum.toLocaleString('es-ES')} €.`,
+        `El valor neto contable (VNC = ${r10_vnc.toLocaleString('es-ES')} €) es la pérdida real → cuenta 678 "Gastos excepcionales" al DEBE.`,
+        `En el DEBE: 2813 (${r10_amortAcum.toLocaleString('es-ES')} €) + 678 (${r10_vnc.toLocaleString('es-ES')} €) = ${r10_valorAdq.toLocaleString('es-ES')} €. Cuadra con el HABER: 213 (${r10_valorAdq.toLocaleString('es-ES')} €).`,
+      ]
+    }
+  ];
+}
+// ═══════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════
+async function doLogin(){
+  const name = document.getElementById('loginName').value.trim();
+  if(!name){showToast('Introduce tu nombre o alias','err');return;}
+  state.alumno = name;
+  state.startTime = Date.now();
+  state.racha = parseInt(localStorage.getItem('racha_'+name)||'0');
+
+  try{
+    const r = await fetch(`${API_BASE}/api/config`).catch(()=>null);
+    if(r&&r.ok){const c=await r.json();state.config={...state.config,...c};}
+  }catch(e){}
+  try{
+    const r = await fetch(`${API_BASE}/api/content`).catch(()=>null);
+    if(r&&r.ok){const c=await r.json();state.docContent=c.text||'';}
+  }catch(e){}
+
+  // Cargar contexto PDF ya procesado (cacheado en servidor, sin coste extra)
+  try{
+    const r = await fetch(`${API_BASE}/api/pdf-context`).catch(()=>null);
+    if(r&&r.ok){const c=await r.json();state.pdfContexto=c.contexto||'';}
+  }catch(e){}
+
+  state.retos = getRetosBase(state.config);
+
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appHeader').style.display='flex';
+  document.getElementById('mainWrap').style.display='grid';
+
+  document.getElementById('hdrName').textContent = name.split(' ')[0];
+  document.getElementById('hdrRacha').textContent = state.racha;
+
+  renderEvolucion();
+  renderDesafios();
+  renderRecompensas();
+  buildTemaSteps();
+  initTable();
+  loadReto(0);
+  startTimer();
+
+  addChatMsg('ia',`¡Hola, ${name.split(' ')[0]}! 👋 Soy Konti, tu tutora de contabilidad.\n\nTe ayudaré con preguntas para que llegues a la solución tú mismo/a. ¡Empezamos!`);
+  updateHUD();
+
+  // Notificar si el contexto PDF está disponible
+  if(state.pdfContexto){
+    addChatMsg('sys','📄 Material docente cargado. El tutor conoce el contenido de la Unidad 7.');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════
+let timerInterval;
+function startTimer(){
+  state.retoStartTime = Date.now();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    const s=Math.floor((Date.now()-state.retoStartTime)/1000);
+    const m=Math.floor(s/60).toString().padStart(2,'0');
+    const ss=(s%60).toString().padStart(2,'0');
+    document.getElementById('timerDisplay').textContent=`⏱ ${m}:${ss}`;
+  },1000);
+}
+
+// ═══════════════════════════════════════════════
+// RETOS
+// ═══════════════════════════════════════════════
+function loadReto(idx){
+  if(idx>=state.retos.length){openFinish();return;}
+  const r=state.retos[idx];
+  state.retoActual=idx;
+  state.intentosFallidos=0;
+  document.getElementById('btnSkip').style.display='none';
+  document.getElementById('btnSol').style.display='none';
+  document.getElementById('feedbackWin').style.display='none';
+  document.getElementById('validationFeedback').style.display='none';
+
+  document.getElementById('retoNum').textContent=`${idx+1} / ${state.retos.length}`;
+  document.getElementById('retoTitle').textContent=r.titulo;
+  document.getElementById('retoDesc').textContent=r.descripcion;
+  document.getElementById('xpBadge').textContent=`${r.xp||100} XP`;
+
+  const datosEl=document.getElementById('retoDatos');
+  const datosText=document.getElementById('retoDatosText');
+  if(r.datos){
+    const d=r.datos, parts=[];
+    if(d.precioFactura) parts.push(`Precio factura: ${fmt(d.precioFactura)} €`);
+    if(d.precioTotal)   parts.push(`Precio total: ${fmt(d.precioTotal)} €`);
+    if(d.transporte)    parts.push(`Transporte: ${fmt(d.transporte)} €`);
+    if(d.instalacion)   parts.push(`Instalación: ${fmt(d.instalacion)} €`);
+    if(d.notaria)       parts.push(`Notaría: ${fmt(d.notaria)} €`);
+    if(d.registro)      parts.push(`Registro: ${fmt(d.registro)} €`);
+    if(d.iva!==undefined) parts.push(`IVA: ${d.iva}%`);
+    if(d.ratioTerreno)  parts.push(`% Terreno: ${d.ratioTerreno}%`);
+    if(d.contadoPct)    parts.push(`Contado: ${d.contadoPct}%`);
+    if(d.valorAdquisicion) parts.push(`Valor adq.: ${fmt(d.valorAdquisicion)} €`);
+    if(d.valorResidual!==undefined) parts.push(`Valor residual: ${fmt(d.valorResidual)} €`);
+    if(d.vidaUtil)      parts.push(`Vida útil: ${d.vidaUtil} años`);
+    if(d.amortAcum)     parts.push(`Amort. acum.: ${fmt(d.amortAcum)} €`);
+    if(d.precioVenta)   parts.push(`Precio venta: ${fmt(d.precioVenta)} €`);
+    if(d.valorAdq)      parts.push(`Valor adq.: ${fmt(d.valorAdq)} €`);
+    datosText.textContent = parts.join('  ·  ');
+    datosEl.style.display='flex';
+    datosEl.className = `reto-info-box${r.sorpresa?' reto-sorpresa':''}`;
+  } else {
+    datosEl.style.display='none';
+  }
+
+  if(r.tipo==='amortizacion'){
+    document.getElementById('amortPanel').style.display='block';
+    document.getElementById('amortValor').value=r.datos.valorAdquisicion||'';
+    document.getElementById('amortResidual').value=r.datos.valorResidual||0;
+    document.getElementById('amortVida').value=r.datos.vidaUtil||'';
+    document.getElementById('amortAnios').value=1;
+    calcAmort();
+  } else {
+    document.getElementById('amortPanel').style.display='none';
+  }
+
+  clearTable();
+  initTable();
+  updateSteps();
+  startTimer();
+}
+
+async function nextReto(){
+  const next=state.retoActual+1;
+  const cfg=state.config;
+  const mediaPrec=state.precisionAcum.length?state.precisionAcum.reduce((a,b)=>a+b,0)/state.precisionAcum.length:0;
+  const mediaT=state.tiempos.length?state.tiempos.reduce((a,b)=>a+b,0)/state.tiempos.length:Infinity;
+  const canSorpresa=cfg.ejerciciosSorpresa&&mediaPrec>70&&mediaT<240&&state.retos.filter(r=>r.sorpresa).length===0;
+
+  if(next>=state.retos.length){
+    if(canSorpresa){await generarEjercicioSorpresa();return;}
+    openFinish();return;
+  }
+  loadReto(next);
+}
+
+function skipReto(){
+  if(!confirm('¿Saltar este ejercicio? Se registrará como no completado.'))return;
+  logEntry({alumno:state.alumno,ejercicio:state.retos[state.retoActual]?.titulo,intentos:state.intentosFallidos,errores:'Saltado',precision:0,tiempoSegundos:Math.floor((Date.now()-state.retoStartTime)/1000),nivel:getNivelNombre(),autonomia:'Baja',completado:false});
+  nextReto();
+}
+
+function verSolucion(){
+  const r=state.retos[state.retoActual];
+  if(!r)return;
+  const sol=r.solucion;
+  let html=`<p style="margin-bottom:10px;opacity:0.7">${r.titulo}</p>`;
+  if(r.pistas&&r.pistas.length){
+    html+=`<div style="margin-bottom:12px"><div style="font-size:0.72rem;color:var(--gold);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">Razonamiento paso a paso</div>`;
+    r.pistas.forEach((p,i)=>{html+=`<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.84rem"><span style="color:var(--gold);margin-right:6px">${i+1}.</span>${p}</div>`;});
+    html+=`</div>`;
+  }
+  if(sol){
+    html+=`<div style="font-size:0.72rem;color:var(--gold);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em">Cuentas del asiento</div>`;
+    html+=`<div style="display:flex;gap:20px"><div><div style="font-size:0.7rem;opacity:0.5;margin-bottom:4px">DEBE</div>${(sol.debe||[]).map(c=>`<div style="font-family:'DM Mono',monospace;font-size:0.82rem;padding:2px 0">${c} · ${CUENTAS_PGC.find(x=>x.num===c)?.nom||''}</div>`).join('')}</div><div><div style="font-size:0.7rem;opacity:0.5;margin-bottom:4px">HABER</div>${(sol.haber||[]).map(c=>`<div style="font-family:'DM Mono',monospace;font-size:0.82rem;padding:2px 0">${c} · ${CUENTAS_PGC.find(x=>x.num===c)?.nom||''}</div>`).join('')}</div></div>`;
+  }
+  document.getElementById('solContent').innerHTML=html;
+  document.getElementById('modalSol').style.display='flex';
+  state.puntos=Math.max(0,state.puntos-20);// Penalización por ver solución
+  updateHUD();
+}
+
+async function generarEjercicioSorpresa(){
+  addChatMsg('sys','✨ ¡Rendimiento excelente! Generando ejercicio avanzado personalizado…');
+  document.getElementById('iaBusy').style.display='inline';
+  const sys=buildSystemPrompt();
+  try{
+    const resp=await claudeCall([{role:'user',content:`Genera un ejercicio sorpresa avanzado de inmovilizado material (permuta, siniestro 678, baja compleja o adquisición+amortización+venta combinada). Devuelve SOLO JSON con: titulo, descripcion, datos (objeto con valores numéricos), tipo, xp (número entre 200-300), pistas (array 4 strings). IVA=${state.config.iva}%`}],sys,900);
+    let json;
+    try{const m=resp.match(/\{[\s\S]*\}/);json=JSON.parse(m?m[0]:resp);}
+    catch(e){json={titulo:'Permuta de vehículo',descripcion:`La empresa permuta su furgoneta (coste 20.000 €, amort. acum. 12.000 €) por un vehículo nuevo valorado en 9.500 €. Compensación metálica: 1.500 €. IVA ${state.config.iva}%. Registra la permuta comercial.`,datos:{costeViejo:20000,amortAcum:12000,valorNuevo:9500,compensacion:1500,iva:state.config.iva},tipo:'permuta',xp:250,pistas:['Da de baja el activo cedido por su valor neto contable.','El activo recibido se valora por el valor razonable del cedido ± compensación.','Calcula si existe resultado (pérdida 671 o beneficio 771).','La compensación pagada reduce el importe en bancos (572).']};} 
+    json.sorpresa=true;
+    state.retos.push(json);
+    addChatMsg('sys',`✨ Ejercicio sorpresa generado: "${json.titulo}". ¡Demuestra todo lo que sabes!`);
+    loadReto(state.retos.length-1);
+    // Desbloquear recompensa nivel 5
+    unlockRecompensa('r6');
+  }catch(e){
+    addChatMsg('err','No se pudo generar el ejercicio sorpresa. Finalizando práctica.');
+    openFinish();
+  }finally{
+    document.getElementById('iaBusy').style.display='none';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// TABLA DE ASIENTOS
+// ═══════════════════════════════════════════════
+function initTable(){for(let i=0;i<4;i++)addRow();}
+
+function addRow(){
+  const tbody=document.getElementById('asientoBody');
+  const idx=tbody.rows.length+1;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td style="text-align:center;font-size:0.72rem;opacity:0.35;width:32px" class="mono">${idx}</td>
+    <td style="width:96px">
+      <div class="cell-wrapper">
+        <input class="cell-input" type="text" placeholder="Nº" maxlength="6" oninput="onCuentaInput(this)" onblur="hideSug(this)">
+        <div class="cuenta-suggestions" style="display:none"></div>
+      </div>
+    </td>
+    <td><input class="cell-input" type="text" placeholder="Denominación" oninput="updateTotals()"></td>
+    <td style="width:120px"><input class="cell-input importe" type="number" step="0.01" min="0" placeholder="0,00" oninput="updateTotals()"></td>
+    <td style="width:120px"><input class="cell-input importe" type="number" step="0.01" min="0" placeholder="0,00" oninput="updateTotals()"></td>
+    <td style="width:34px"><button class="btn-danger" style="padding:4px 7px;font-size:0.75rem" onclick="removeRow(this)">✕</button></td>`;
+  tbody.appendChild(tr);
+  updateTotals();
+}
+
+function removeRow(btn){
+  const tbody=document.getElementById('asientoBody');
+  if(tbody.rows.length<=2){showToast('Mínimo 2 filas','err');return;}
+  btn.closest('tr').remove();
+  [...tbody.rows].forEach((r,i)=>{r.cells[0].textContent=i+1;});
+  updateTotals();
+}
+function clearTable(){document.getElementById('asientoBody').innerHTML='';updateTotals();}
+
+function onCuentaInput(input){
+  const val=input.value.trim();
+  const sug=input.parentElement.querySelector('.cuenta-suggestions');
+  if(!val){sug.style.display='none';updateTotals();return;}
+  const matches=CUENTAS_PGC.filter(c=>c.num.startsWith(val)||c.nom.toLowerCase().includes(val.toLowerCase())).slice(0,7);
+  if(!matches.length){sug.style.display='none';updateTotals();return;}
+  sug.innerHTML=matches.map(c=>`<div class="sug-item" onmousedown="selectCuenta(this,'${c.num}','${c.nom.replace(/'/g,"\\'")}')"><span style="color:var(--gold)">${c.num}</span> · ${c.nom}</div>`).join('');
+  sug.style.display='block';
+  updateTotals();
+}
+function selectCuenta(el,num,nom){
+  const wrapper=el.closest('.cell-wrapper');
+  wrapper.querySelector('input').value=num;
+  const row=wrapper.closest('tr');
+  const den=row.cells[2].querySelector('input');
+  if(den&&!den.value)den.value=nom;
+  wrapper.querySelector('.cuenta-suggestions').style.display='none';
+  updateTotals();
+}
+function hideSug(input){setTimeout(()=>{const s=input.parentElement?.querySelector('.cuenta-suggestions');if(s)s.style.display='none';},200);}
+
+function getRows(){
+  return [...document.getElementById('asientoBody').rows].map(r=>({
+    cuenta:r.cells[1].querySelector('input').value.trim(),
+    denom:r.cells[2].querySelector('input').value.trim(),
+    debe:parseFmt(r.cells[3].querySelector('input').value),
+    haber:parseFmt(r.cells[4].querySelector('input').value),
+  })).filter(r=>r.cuenta||r.debe||r.haber);
+}
+
+function updateTotals(){
+  const rows=getRows();
+  const tD=rows.reduce((s,r)=>s+r.debe,0);
+  const tH=rows.reduce((s,r)=>s+r.haber,0);
+  const diff=Math.abs(tD-tH);
+  const ok=diff<0.01;
+  document.getElementById('totalDebe').textContent=fmt(tD);
+  document.getElementById('totalHaber').textContent=fmt(tH);
+  document.getElementById('balanceStatus').textContent=`D: ${fmt(tD)} · H: ${fmt(tH)}`;
+  document.getElementById('balanceIcon').textContent=ok?'✅':(diff<1?'⚠️':'❌');
+  const fill=document.getElementById('balanceFill');
+  if(ok){fill.className='balance-fill b-ok';fill.style.width='100%';}
+  else{fill.className='balance-fill b-err';const p=tD>0?Math.min(99,(Math.min(tD,tH)/Math.max(tD,tH))*100):0;fill.style.width=p+'%';}
+  document.getElementById('btnValidar').disabled=!ok||rows.length<2;
+}
+
+// ═══════════════════════════════════════════════
+// VALIDACIÓN DOBLE
+// ═══════════════════════════════════════════════
+async function validateAsiento(){
+  const rows=getRows();
+  if(rows.length<2){showToast('Añade al menos 2 líneas','err');return;}
+  const tD=rows.reduce((s,r)=>s+r.debe,0);
+  const tH=rows.reduce((s,r)=>s+r.haber,0);
+  if(Math.abs(tD-tH)>0.01){showToast('El asiento no cuadra (Debe ≠ Haber)','err');return;}
+
+  const reto=state.retos[state.retoActual];
+  const tiempoReto=Math.floor((Date.now()-state.retoStartTime)/1000);
+
+  // ── PASO 1: Validación local ──────────────────
+  const localResult=localValidate(rows,reto);
+
+  // ── PASO 2: Validación Claude ────────────────
+  document.getElementById('iaBusy').style.display='inline';
+  document.getElementById('btnValidar').disabled=true;
+
+  const cuentasUsadasD = rows.filter(r=>r.debe>0).map(r=>`${r.cuenta} (${r.denom}): ${fmt(r.debe)}€`).join('\n');
+  const cuentasUsadasH = rows.filter(r=>r.haber>0).map(r=>`${r.cuenta} (${r.denom}): ${fmt(r.haber)}€`).join('\n');
+
+  // Construir solución esperada con importes exactos
+  const sol = reto.solucion || {};
+  const solDebeStr = sol.importesDebe
+    ? Object.entries(sol.importesDebe).map(([c,v])=>{
+        const nom = CUENTAS_PGC.find(x=>x.num===c||x.num===c.slice(0,3))?.nom||'';
+        return `${c} ${nom}: ${fmt(v)}€`;
+      }).join('\n')
+    : (sol.debe||[]).join(', ');
+  const solHaberStr = sol.importesHaber
+    ? Object.entries(sol.importesHaber).map(([c,v])=>{
+        const nom = CUENTAS_PGC.find(x=>x.num===c||x.num===c.slice(0,3))?.nom||'';
+        return `${c} ${nom}: ${fmt(v)}€`;
+      }).join('\n')
+    : (sol.haber||[]).join(', ');
+
+  const evalPrompt=`Eres un corrector de contabilidad española (PGC 2007). Evalúa si el asiento del alumno es correcto comparándolo CUENTA A CUENTA con la solución.
+
+EJERCICIO: "${reto.titulo}"
+DESCRIPCIÓN: ${reto.descripcion}
+
+=== ASIENTO DEL ALUMNO ===
+DEBE:
+${cuentasUsadasD || '(vacío)'}
+
+HABER:
+${cuentasUsadasH || '(vacío)'}
+
+Total Debe: ${fmt(tD)} € | Total Haber: ${fmt(tH)} €
+
+=== SOLUCIÓN CORRECTA (importes exactos) ===
+DEBE:
+${solDebeStr}
+
+HABER:
+${solHaberStr}
+
+=== REGLAS ===
+1. Compara cuenta por cuenta. Tolerancia ±0,50€ en importes.
+2. Acepta subcuentas equivalentes (2816 equivale a 281 para mobiliario, 2813 equivale a 281 para maquinaria).
+3. Si todas las cuentas principales están y los importes son correctos → correcto:true.
+4. Si hay error identifica exactamente qué cuenta falta o qué importe está mal.
+5. Mensaje socrático máximo 2 frases. Si está correcto confirma con "¡Correcto!". No reveles importes exactos de la solución.
+
+Responde SOLO con este JSON:
+{"correcto":bool,"errores":["tipo:descripción"],"mensaje":"2 frases máx","precision":0-100}`;
+
+  let evalResult={correcto:false,errores:[],mensaje:'',precision:50};
+  try{
+    const resp=await claudeCall([{role:'user',content:evalPrompt}],buildSystemPrompt(),600);
+    try{const m=resp.match(/\{[\s\S]*\}/);evalResult=JSON.parse(m?m[0]:resp);}
+    catch(e){evalResult={correcto:localResult.ok,errores:localResult.errores||[],mensaje:localResult.msg||resp,precision:localResult.ok?90:40};}
+  }catch(e){
+    // Si Claude falla, confiar en validación local
+    evalResult={correcto:localResult.ok,errores:localResult.errores||[],mensaje:localResult.ok?'¡Asiento correcto! (validación local)':'Revisa las cuentas y los importes.',precision:localResult.ok?85:40};
+  }finally{
+    document.getElementById('iaBusy').style.display='none';
+    document.getElementById('btnValidar').disabled=false;
+  }
+
+  // ── Desempate: si local dice OK y Claude dice KO con precision>75, confiar en local ──
+  if(localResult.ok && !evalResult.correcto && evalResult.precision>70){
+    evalResult.correcto=true;
+    evalResult.mensaje='¡Bien hecho! Las cuentas y los importes son correctos.';
+  }
+
+  const precision=evalResult.precision||( evalResult.correcto?90:40);
+  state.precisionAcum.push(precision);
+
+  if(evalResult.correcto){
+    // ─ CORRECTO ─
+    const xpGanado=reto.xp||100;
+    const gemasGanadas=state.intentosFallidos===0?2:1;
+    state.xp+=xpGanado;
+    state.puntos+=xpGanado;
+    state.gemas+=gemasGanadas;
+    state.tiempos.push(tiempoReto);
+    state.retosCompletados.push({...reto, precision, tiempo:tiempoReto, intentos:state.intentosFallidos+1});
+
+    checkNivel();
+    checkDesafios(tiempoReto);
+    if(state.retosCompletados.length===1)unlockRecompensa('r1');
+    updateHUD();
+    updateSidebarProgress();
+
+    logEntry({alumno:state.alumno,ejercicio:reto.titulo,intentos:state.intentosFallidos+1,errores:state.erroresGlobales.slice(-3).join(';'),precision,tiempoSegundos:tiempoReto,nivel:getNivelNombre(),autonomia:calcAutonomia(),completado:true});
+
+    // Feedback WIN
+    document.getElementById('feedbackWinMsg').textContent=evalResult.mensaje||'¡Asiento correcto!';
+    document.getElementById('feedbackXP').textContent=`+${xpGanado} XP`;
+    document.getElementById('feedbackGemas').textContent=`+${gemasGanadas} 💎`;
+    document.getElementById('rachaExtendida').style.display=state.intentosFallidos===0?'block':'none';
+    document.getElementById('feedbackWin').style.display='flex';
+    document.getElementById('validationFeedback').style.display='none';
+    addChatMsg('ia',`🎉 ${evalResult.mensaje||'¡Perfecto! El asiento es correcto.'}`);
+
+    setTimeout(()=>{document.getElementById('feedbackWin').style.display='none';nextReto();},3000);
+
+  }else{
+    // ─ INCORRECTO ─
+    state.intentosFallidos++;
+    const tipoErr=evalResult.errores?.join('; ')||'error_desconocido';
+    state.erroresGlobales.push(`[${reto.titulo}] ${tipoErr}`);
+
+    showValidationError(evalResult.mensaje||'Revisa el asiento.');
+    addChatMsg('ia',evalResult.mensaje||'Hmm, hay algo que no está del todo bien. ¿Quieres una pista?');
+
+    if(state.intentosFallidos>=2){
+      document.getElementById('btnSkip').style.display='inline-block';
+      document.getElementById('btnSol').style.display='inline-block';
+    }
+
+    logEntry({alumno:state.alumno,ejercicio:reto.titulo,intentos:state.intentosFallidos,errores:tipoErr,precision,tiempoSegundos:tiempoReto,nivel:getNivelNombre(),autonomia:calcAutonomia(),completado:false});
+  }
+}
+
+function localValidate(rows,reto){
+  const sol=reto?.solucion;
+  if(!sol)return{ok:true,errores:[],msg:'OK'};
+  const TOLS=0.5;
+
+  // Función que comprueba si una cuenta del alumno coincide con la esperada
+  // Acepta subcuentas: 2816 coincide con 281, 2813 coincide con 281, etc.
+  function cuentaCoincide(alumno, esperada){
+    if(!alumno)return false;
+    return alumno===esperada ||
+           alumno.startsWith(esperada) ||
+           esperada.startsWith(alumno.slice(0,3));
+  }
+
+  // Comprobar cuentas del Debe
+  const missingD=(sol.debe||[]).filter(cEsp=>
+    !rows.some(r=>r.debe>0 && cuentaCoincide(r.cuenta, cEsp))
+  );
+  // Comprobar cuentas del Haber
+  const missingH=(sol.haber||[]).filter(cEsp=>
+    !rows.some(r=>r.haber>0 && cuentaCoincide(r.cuenta, cEsp))
+  );
+
+  if(missingD.length){
+    return{ok:false,errores:[`cuenta_incorrecta: faltan en Debe ${missingD.join(',')}`],
+      msg:`Revisa las cuentas del Debe. ¿Estás usando la cuenta correcta para este tipo de activo?`};
+  }
+  if(missingH.length){
+    return{ok:false,errores:[`cuenta_incorrecta: faltan en Haber ${missingH.join(',')}`],
+      msg:`Revisa las cuentas del Haber. ¿Has registrado correctamente la contrapartida?`};
+  }
+
+  // Comprobar importes exactos si los tenemos
+  if(sol.importesDebe){
+    for(const [cEsp, impEsp] of Object.entries(sol.importesDebe)){
+      const rowAlumno = rows.find(r=>r.debe>0 && cuentaCoincide(r.cuenta, cEsp));
+      if(rowAlumno && Math.abs(rowAlumno.debe - impEsp) > TOLS){
+        return{ok:false,errores:[`importe_incorrecto: cuenta ${cEsp} esperado ${impEsp}€ alumno puso ${rowAlumno.debe}€`],
+          msg:`El importe de la cuenta ${cEsp} no es correcto. Revisa el cálculo.`};
+      }
+    }
+  }
+  if(sol.importesHaber){
+    for(const [cEsp, impEsp] of Object.entries(sol.importesHaber)){
+      const rowAlumno = rows.find(r=>r.haber>0 && cuentaCoincide(r.cuenta, cEsp));
+      if(rowAlumno && Math.abs(rowAlumno.haber - impEsp) > TOLS){
+        return{ok:false,errores:[`importe_incorrecto: cuenta ${cEsp} esperado ${impEsp}€ alumno puso ${rowAlumno.haber}€`],
+          msg:`El importe de la cuenta ${cEsp} no es correcto. Revisa el cálculo.`};
+      }
+    }
+  }
+
+  // Amortización: verificar cuota
+  if(sol.cuota){
+    const got=rows.find(r=>cuentaCoincide(r.cuenta,'681')&&r.debe>0);
+    if(got&&Math.abs(got.debe-sol.cuota)>TOLS){
+      return{ok:false,errores:[`importe_incorrecto: 681 esperado ${sol.cuota}`],
+        msg:`La cuota de amortización no es correcta. Revisa la fórmula: (Valor inicial − Valor residual) × Coeficiente × (meses/12).`};
+    }
+  }
+
+  return{ok:true,errores:[],msg:'OK'};
+}
+
+function showValidationError(msg){
+  const el=document.getElementById('validationFeedback');
+  el.className='feedback-err anim-in';
+  el.innerHTML=`<span style="font-weight:600">⚠️ Incorrecto</span> — ${msg}`;
+  el.style.display='block';
+}
+
+// ═══════════════════════════════════════════════
+// CHAT SOCRÁTICO
+// ═══════════════════════════════════════════════
+function cleanMarkdown(text){
+  // Eliminar **negrita**, *cursiva*, # headers — Claude los usa pero quedan feos en chat
+  return text
+    .replace(/\*\*([^*]+)\*\*/g,'$1')
+    .replace(/\*([^*]+)\*/g,'$1')
+    .replace(/^#{1,3}\s+/gm,'')
+    .replace(/`([^`]+)`/g,'$1')
+    .trim();
+}
+
+function addChatMsg(type,text){
+  const c=document.getElementById('chatContainer');
+  const d=document.createElement('div');
+  const typeMap={ia:'msg-ia',alumno:'msg-alumno',sys:'msg-sys',err:'msg-err'};
+  d.className=(typeMap[type]||'msg-sys')+' anim-in';
+  d.style.whiteSpace='pre-wrap';
+  const cleanText = type==='ia' ? cleanMarkdown(text) : text;
+  if(type==='ia')d.innerHTML=`<span class="msg-avatar">🐻</span>${escHtml(cleanText)}`;
+  else d.textContent=cleanText;
+  c.appendChild(d);
+  c.scrollTop=c.scrollHeight;
+  if(type==='ia')state.chatHistory.push({role:'assistant',content:text});
+  else if(type==='alumno')state.chatHistory.push({role:'user',content:text});
+}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+async function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  addChatMsg('alumno',msg);
+  await askClaudeChat(msg);
+}
+async function askHint(hint){addChatMsg('alumno',hint);await askClaudeChat(hint);}
+
+async function askClaudeChat(userMsg){
+  document.getElementById('iaBusy').style.display='inline';
+  const reto=state.retos[state.retoActual]||{};
+  const rowsActuales = getRows();
+const debeActual = rowsActuales.filter(r=>r.debe>0).map(r=>`${r.cuenta}(${r.denom}):${fmt(r.debe)}€`).join(', ') || 'vacío';
+const haberActual = rowsActuales.filter(r=>r.haber>0).map(r=>`${r.cuenta}(${r.denom}):${fmt(r.haber)}€`).join(', ') || 'vacío';
+const ctx=`EJERCICIO ACTUAL: "${reto.titulo}"
+DESCRIPCIÓN: ${reto.descripcion||''}
+DATOS: ${JSON.stringify(reto.datos||{})}
+ASIENTO QUE TIENE EL ALUMNO AHORA MISMO:
+  DEBE → ${debeActual}
+  HABER → ${haberActual}
+Intentos fallidos: ${state.intentosFallidos}.
+Responde en máximo 3 frases. No des el asiento completo. Haz una pregunta guía.`;
+  try{
+    const msgs=[...state.chatHistory.slice(-10),{role:'user',content:`Contexto: ${ctx}\n\n${userMsg}`}];
+    const r=await claudeCall(msgs,buildSystemPrompt(),400);
+    addChatMsg('ia',r);
+  }catch(e){
+    addChatMsg('ia','No puedo conectar ahora con el servidor. Consulta las pistas del enunciado.');
+  }finally{
+    document.getElementById('iaBusy').style.display='none';
+  }
+}
+
+// Manejo de selección de PDF en el panel docente
+async function checkPdfCache(){
+  const status = document.getElementById('pdfStatus');
+  status.style.display='block';
+  status.textContent='Comprobando…';
+  status.style.color='rgba(240,234,216,0.5)';
+  try{
+    const r = await fetch(`${API_BASE}/api/pdf-context`);
+    const c = await r.json();
+    if(c.contexto && c.contexto.length > 50){
+      status.textContent=`✅ Contexto cacheado (${Math.round(c.contexto.length/1024*10)/10} KB). Actualizado: ${c.updatedAt ? new Date(c.updatedAt).toLocaleString('es-ES') : '—'}`;
+      status.style.color='#4ade80';
+    } else {
+      status.textContent='⚠️ No hay contexto cacheado. Sube el PDF para procesarlo.';
+      status.style.color='#fbbf24';
+    }
+  }catch(e){
+    status.textContent='❌ No se pudo conectar con el servidor.';
+    status.style.color='#f87171';
+  }
+}
+
+function onPdfSelected(input){
+  const file = input.files[0];
+  if(!file)return;
+  if(file.type !== 'application/pdf'){showToast('Solo se aceptan archivos PDF','err');return;}
+  if(file.size > 20*1024*1024){showToast('PDF demasiado grande (máx. 20 MB)','err');return;}
+
+  document.getElementById('pdfFileName').textContent = file.name + ' (' + (file.size/1024/1024).toFixed(1) + ' MB)';
+  document.getElementById('pdfUploadBar').style.display='block';
+  document.getElementById('pdfUploadFill').style.width='30%';
+  document.getElementById('pdfUploadMsg').textContent='Leyendo archivo…';
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    document.getElementById('pdfUploadFill').style.width='60%';
+    document.getElementById('pdfUploadMsg').textContent='Enviando al servidor…';
+    const base64 = e.target.result.split(',')[1];
+    try{
+      const resp = await fetch(`${API_BASE}/api/pdf`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({password:'docente2026', data:base64, name:file.name})
+      });
+      document.getElementById('pdfUploadFill').style.width='100%';
+      const status = document.getElementById('pdfStatus');
+      status.style.display='block';
+      if(resp.ok){
+        const result = await resp.json();
+        if(result.cached){
+          document.getElementById('pdfUploadMsg').textContent='✅ PDF procesado y cacheado';
+          status.textContent='✅ Contexto extraído y guardado. Los 16 alumnos lo recibirán sin coste extra.';
+          status.style.color='#4ade80';
+        } else {
+          document.getElementById('pdfUploadMsg').textContent='⚠️ PDF guardado (sin procesar)';
+          status.textContent='⚠️ PDF guardado pero no procesado: ' + (result.msg||'configura la API key primero');
+          status.style.color='#fbbf24';
+        }
+      }else{
+        document.getElementById('pdfUploadMsg').textContent='❌ Error al guardar';
+        status.textContent='❌ Error al guardar el PDF en el servidor.';
+        status.style.color='#f87171';
+      }
+    }catch(err){
+      document.getElementById('pdfUploadMsg').textContent='⚠️ Backend no disponible';
+      const status=document.getElementById('pdfStatus');
+      status.style.display='block';
+      status.textContent='⚠️ No se pudo conectar con el servidor.';
+      status.style.color='#fbbf24';
+    }
+    setTimeout(()=>{document.getElementById('pdfUploadBar').style.display='none';},3000);
+  };
+  reader.readAsDataURL(file);
+}
+
+function buildSystemPrompt(){
+  const base=`Eres Konti, tutora socrática de contabilidad española (PGC 2007, FP). Nunca des la solución completa. Haz UNA sola pregunta guía por mensaje. Máximo 2 frases. Detecta si el error es de cuenta, importe, IVA o lógica. Si el alumno lo tiene bien, confírmalo claramente.`;
+  const ctx = state.pdfContexto || state.docContent || '';
+  return ctx ? base + `\nReferencia Unidad 7:\n${ctx.slice(0,1500)}` : base;
+}
+
+function showCuentasRef(){
+  const txt=CUENTAS_PGC.map(c=>`${c.num} · ${c.nom}`).join('\n');
+  addChatMsg('ia',`📋 Cuentas de referencia:\n\n${txt}`);
+}
+
+// ═══════════════════════════════════════════════
+// CLAUDE API (via backend)
+// ═══════════════════════════════════════════════
+async function claudeCall(messages,systemPrompt,maxTokens=400){
+  // Limitar historial a los últimos 4 intercambios para ahorrar tokens
+  const trimmedMsgs = messages.slice(-8);
+  const resp=await fetch(`${API_BASE}/api/claude`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-5',
+      max_tokens:maxTokens,
+      system:systemPrompt,
+      messages:trimmedMsgs,
+    }),
+    signal:AbortSignal.timeout(35000),
+  });
+  const data=await resp.json();
+  if(data.error)throw new Error(typeof data.error==='string'?data.error:JSON.stringify(data.error));
+  return data.content?.[0]?.text||'';
+}
+
+// ═══════════════════════════════════════════════
+// CALCULADORA AMORTIZACIÓN
+// ═══════════════════════════════════════════════
+function calcAmort(){
+  const v=parseFloat(document.getElementById('amortValor').value)||0;
+  const r=parseFloat(document.getElementById('amortResidual').value)||0;
+  const vida=parseFloat(document.getElementById('amortVida').value)||0;
+  const anios=parseFloat(document.getElementById('amortAnios').value)||0;
+  if(!vida)return;
+  const cuota=(v-r)/vida;
+  const acum=cuota*anios;
+  const neto=v-acum;
+  const el=document.getElementById('amortResult');
+  el.style.display='block';
+  el.innerHTML=`Cuota anual: <span style="color:var(--gold);font-weight:700">${fmt(cuota)} €</span> | Amort. acum. (${anios}a): <span style="color:var(--gold)">${fmt(acum)} €</span> | VNC: <span style="color:#4ade80">${fmt(neto)} €</span><br><span style="opacity:0.45;font-size:0.75rem">Fórmula: (${fmt(v)} − ${fmt(r)}) / ${vida} = ${fmt(cuota)} €/año</span>`;
+}
+function toggleAmort(){
+  const el=document.getElementById('amortPanel');
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+
+// ═══════════════════════════════════════════════
+// HUD / GAMIFICACIÓN
+// ═══════════════════════════════════════════════
+function updateHUD(){
+  document.getElementById('hdrPuntos').textContent=state.puntos.toLocaleString('es-ES');
+  document.getElementById('hdrGemas').textContent=state.gemas;
+  document.getElementById('hdrRacha').textContent=state.racha;
+  const nv=NIVELES.find(n=>n.id===state.nivel)||NIVELES[0];
+  document.getElementById('hdrNivelNum').textContent=`Nivel ${state.nivel}`;
+  document.getElementById('hdrNivelTitle').textContent=nv.nombre;
+  document.getElementById('hdrNivelIcon').textContent=nv.emoji;
+  document.getElementById('hdrAvatar').textContent=nv.emoji;
+  // Dominio panel
+  const pct=state.precisionAcum.length?Math.round(state.precisionAcum.reduce((a,b)=>a+b,0)/state.precisionAcum.length):0;
+  document.getElementById('dominioPct').textContent=pct+'%';
+  document.getElementById('dominioPct').style.color=pct>=75?'#22c55e':pct>=50?'var(--gold)':'#f87171';
+  document.getElementById('dominioFill').style.width=pct+'%';
+  document.getElementById('dominioNivel').textContent=nv.nombre;
+}
+
+function checkNivel(){
+  const nv=NIVELES.filter(n=>state.xp>=n.xpMin).pop()||NIVELES[0];
+  if(nv.id>state.nivel){
+    state.nivel=nv.id;
+    addChatMsg('sys',`🎉 ¡Subiste al nivel ${nv.id}: ${nv.nombre}! ${nv.emoji}`);
+    renderEvolucion();
+    if(state.nivel>=2)unlockRecompensa('r4');
+  }
+}
+
+function getNivelNombre(){return(NIVELES.find(n=>n.id===state.nivel)||NIVELES[0]).nombre;}
+function calcAutonomia(){
+  const avg=state.retosCompletados.length?state.retosCompletados.reduce((s,r)=>s+r.intentos,0)/state.retosCompletados.length:1;
+  return avg<=1.5?'Alta':avg<=2.5?'Media':'Baja';
+}
+
+// ═══════════════════════════════════════════════
+// AVATAR EVOLUCIÓN
+// ═══════════════════════════════════════════════
+function renderEvolucion(){
+  const c=document.getElementById('avatarEvolution');
+  c.innerHTML=NIVELES.map(n=>{
+    const isActive=n.id===state.nivel;
+    const isUnlocked=state.xp>=n.xpMin;
+    const cls=isActive?'active':isUnlocked?'':'locked';
+    // Intentar imagen, fallback a emoji
+    const imgContent=`<img src="${n.img}" alt="${n.nombre}" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span style="display:none;font-size:1.6rem">${n.emoji}</span>`;
+    return `<div class="evo-item">
+      <div class="evo-img ${cls}">${imgContent}</div>
+      <div class="evo-name ${isActive?'active':''}">${n.nombre.split(' ')[0]}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// PROGRESO DEL TEMA (steps)
+// ═══════════════════════════════════════════════
+function buildTemaSteps(){
+  const c=document.getElementById('temaSteps');
+  const total=state.retos.length||4;
+  c.innerHTML=STEPS_TEMA.map((s,i)=>{
+    const done=i<state.retoActual;
+    const current=i===state.retoActual;
+    const locked=i>state.retoActual;
+    return `<div class="step-item${done?' done':''}" style="flex:1;min-width:70px">
+      <div class="step-circle ${done?'done':current?'current':'locked'}">${done?'✓':i+1}</div>
+      <div class="step-label ${current?'current':''}" style="margin-top:4px">${s}</div>
+    </div>`;
+  }).join('');
+}
+function updateSteps(){buildTemaSteps();}
+function updateSidebarProgress(){
+  const total=state.retos.length||4;
+  const pct=Math.round((state.retoActual/total)*100);
+  document.getElementById('sidebarProgress').style.width=pct+'%';
+  document.getElementById('sidebarPct').textContent=pct+'%';
+}
+
+// ═══════════════════════════════════════════════
+// SECCIONES SIDEBAR
+// ═══════════════════════════════════════════════
+function showSection(id){
+  document.querySelectorAll('.section-view').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const sec=document.getElementById('sec-'+id);
+  if(sec)sec.classList.add('active');
+  const nav=document.getElementById('nav-'+id);
+  if(nav)nav.classList.add('active');
+  // Render content específico
+  if(id==='ranking')renderRanking();
+  if(id==='progreso')renderProgreso();
+  if(id==='ruta')renderRuta();
+  if(id==='ejercicios')renderEjerciciosLog();
+}
+
+function renderRanking(){
+  const body=document.getElementById('rankingBody');
+  const logs=state.logs.filter(l=>l.completado);
+  // Agrupar por alumno
+  const alumnos={};
+  logs.forEach(l=>{
+    if(!alumnos[l.alumno])alumnos[l.alumno]={puntos:0,precision:[],nivel:'—'};
+    alumnos[l.alumno].puntos+=(parseInt(l.precision)||0);
+    alumnos[l.alumno].precision.push(parseInt(l.precision)||0);
+    alumnos[l.alumno].nivel=l.nivel||'—';
+  });
+  // Añadir al alumno actual
+  if(state.alumno&&!alumnos[state.alumno]){
+    alumnos[state.alumno]={puntos:state.puntos,precision:state.precisionAcum,nivel:getNivelNombre()};
+  }
+  const sorted=Object.entries(alumnos).sort((a,b)=>b[1].puntos-a[1].puntos);
+  body.innerHTML=sorted.length?sorted.map(([n,d],i)=>{
+    const pct=d.precision.length?Math.round(d.precision.reduce((a,b)=>a+b,0)/d.precision.length):0;
+    const isMe=n===state.alumno;
+    return `<tr style="${isMe?'background:rgba(201,168,76,0.06)':''}">
+      <td class="mono" style="color:var(--gold)">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td>
+      <td>${isMe?`<strong>${n}</strong>`:n}</td>
+      <td class="mono">${d.puntos.toLocaleString('es-ES')}</td>
+      <td><span class="badge ${pct>=80?'bg-green':pct>=60?'bg-gold':'bg-blue'}">${pct}%</span></td>
+      <td style="font-size:0.78rem;opacity:0.7">${d.nivel}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="5" style="text-align:center;opacity:0.4;padding:20px">Sin datos aún</td></tr>';
+}
+
+function renderProgreso(){
+  const pct=state.precisionAcum.length?Math.round(state.precisionAcum.reduce((a,b)=>a+b,0)/state.precisionAcum.length):0;
+  const totalTime=state.startTime?Math.floor((Date.now()-state.startTime)/1000):0;
+  const m=Math.floor(totalTime/60),s=totalTime%60;
+  document.getElementById('progresoContent').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div class="card" style="padding:14px;text-align:center">
+        <div style="font-size:1.8rem;font-weight:700;color:var(--gold)">${state.xp}</div>
+        <div style="font-size:0.72rem;opacity:0.5">XP Total</div>
+      </div>
+      <div class="card" style="padding:14px;text-align:center">
+        <div style="font-size:1.8rem;font-weight:700;color:#22c55e">${pct}%</div>
+        <div style="font-size:0.72rem;opacity:0.5">Precisión media</div>
+      </div>
+      <div class="card" style="padding:14px;text-align:center">
+        <div style="font-size:1.8rem;font-weight:700;color:#60a5fa">${state.retosCompletados.length}</div>
+        <div style="font-size:0.72rem;opacity:0.5">Retos completados</div>
+      </div>
+      <div class="card" style="padding:14px;text-align:center">
+        <div style="font-size:1.8rem;font-weight:700;color:#fb923c">${m}m ${s}s</div>
+        <div style="font-size:0.72rem;opacity:0.5">Tiempo total</div>
+      </div>
+    </div>
+    <div style="font-size:0.8rem;font-weight:600;color:var(--gold);margin-bottom:8px">Errores detectados</div>
+    ${state.erroresGlobales.length?state.erroresGlobales.map(e=>`<div style="padding:6px 10px;background:rgba(220,38,38,0.07);border-radius:5px;font-size:0.78rem;margin-bottom:4px;border-left:3px solid rgba(220,38,38,0.3)">${e}</div>`).join(''):'<div style="opacity:0.4;font-size:0.82rem">Sin errores registrados aún</div>'}
+    <div style="margin-top:12px"><button onclick="downloadCSV()" class="btn-primary" style="font-size:0.82rem;padding:8px 16px">⬇ Descargar informe CSV</button></div>
+  `;
+}
+
+function renderRuta(){
+  const steps=[
+    {n:'Introducción',d:'Concepto de inmovilizado material y valoración inicial',c:'✓'},
+    {n:'Compra de activos',d:'Adquisición de maquinaria, equipos y elementos de transporte',c:state.retoActual>0?'✓':'→'},
+    {n:'Inmuebles',d:'Separación terreno/construcción y gastos adicionales',c:state.retoActual>1?'✓':'🔒'},
+    {n:'Amortización',d:'Sistema lineal: cuota, vida útil, valor residual',c:state.retoActual>2?'✓':'🔒'},
+    {n:'Baja y venta',d:'Pérdidas (671) y beneficios (771) en enajenación de activos',c:state.retoActual>3?'✓':'🔒'},
+    {n:'Nivel avanzado',d:'Permutas, siniestros, operaciones combinadas',c:'🔒'},
+  ];
+  document.getElementById('rutaContent').innerHTML=steps.map((s,i)=>`
+    <div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:12px;${i<state.retoActual?'border-color:rgba(22,163,74,0.3)':i===state.retoActual?'border-color:rgba(201,168,76,0.4)':'opacity:0.5'}">
+      <div style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;background:${i<state.retoActual?'rgba(22,163,74,0.2)':i===state.retoActual?'rgba(201,168,76,0.2)':'rgba(255,255,255,0.05)'};border:2px solid ${i<state.retoActual?'#22c55e':i===state.retoActual?'var(--gold)':'rgba(255,255,255,0.1)'}">${i<state.retoActual?'✓':i+1}</div>
+      <div><div style="font-size:0.88rem;font-weight:600;margin-bottom:2px">${s.n}</div><div style="font-size:0.76rem;opacity:0.5">${s.d}</div></div>
+    </div>`).join('');
+}
+
+function renderEjerciciosLog(){
+  const c=document.getElementById('ejerciciosLog');
+  if(!state.retosCompletados.length&&!state.erroresGlobales.length){
+    c.innerHTML='<div style="opacity:0.4;font-size:0.84rem">Sin ejercicios completados aún</div>';return;
+  }
+  c.innerHTML=state.retosCompletados.map(r=>`
+    <div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px">
+      <div style="color:#4ade80;font-size:1.2rem">✅</div>
+      <div style="flex:1"><div style="font-size:0.88rem;font-weight:600">${r.titulo}</div><div style="font-size:0.72rem;opacity:0.5">${r.intentos} intento(s) · ${r.tiempo}s · ${r.precision}% precisión</div></div>
+      <span class="badge bg-gold">+${r.xp} XP</span>
+    </div>`).join('');
+}
+
+function renderDesafios(){
+  document.getElementById('desafiosGrid').innerHTML=state.desafios.map(d=>`
+    <div class="card" style="padding:14px;text-align:center;${d.completado?'border-color:rgba(201,168,76,0.4)':'opacity:0.7'}">
+      <div style="font-size:2rem;margin-bottom:6px">${d.icono}</div>
+      <div style="font-size:0.85rem;font-weight:600;margin-bottom:4px">${d.titulo}</div>
+      <div style="font-size:0.72rem;opacity:0.5;margin-bottom:8px">${d.desc}</div>
+      <span class="badge ${d.completado?'bg-green':'bg-gold'}">+${d.xp} XP ${d.completado?'✓':''}</span>
+    </div>`).join('');
+}
+
+function renderRecompensas(){
+  document.getElementById('recompensasGrid').innerHTML=state.recompensas.map(r=>`
+    <div class="card" style="padding:14px;text-align:center;${r.desbloqueada?'border-color:rgba(201,168,76,0.4)':'filter:grayscale(0.7);opacity:0.5'}">
+      <div style="font-size:2rem;margin-bottom:6px">${r.icono}</div>
+      <div style="font-size:0.78rem;font-weight:600">${r.titulo}</div>
+      <div style="font-size:0.68rem;opacity:0.5;margin-top:2px">${r.desc}</div>
+      ${r.desbloqueada?'<div style="font-size:0.7rem;color:#4ade80;margin-top:4px">✓ Desbloqueada</div>':''}
+    </div>`).join('');
+}
+
+function checkDesafios(tiempoReto){
+  if(!state.intentosFallidos&&state.desafios.find(d=>d.id==='d1'&&!d.completado)){
+    const d=state.desafios.find(d=>d.id==='d1');d.completado=true;state.xp+=d.xp;addChatMsg('sys',`🎯 Desafío completado: "${d.titulo}" (+${d.xp} XP)`);
+  }
+  if(tiempoReto<120&&state.desafios.find(d=>d.id==='d2'&&!d.completado)){
+    const d=state.desafios.find(d=>d.id==='d2');d.completado=true;state.xp+=d.xp;addChatMsg('sys',`⚡ Desafío completado: "${d.titulo}" (+${d.xp} XP)`);
+  }
+  const seguidos=state.retosCompletados.slice(-3).filter(r=>r.intentos===1).length;
+  if(seguidos>=3&&state.desafios.find(d=>d.id==='d3'&&!d.completado)){
+    const d=state.desafios.find(d=>d.id==='d3');d.completado=true;state.xp+=d.xp;addChatMsg('sys',`💎 Desafío completado: "${d.titulo}" (+${d.xp} XP)`);
+  }
+  renderDesafios();
+}
+
+function unlockRecompensa(id){
+  const r=state.recompensas.find(x=>x.id===id);
+  if(r&&!r.desbloqueada){r.desbloqueada=true;addChatMsg('sys',`🎁 Recompensa desbloqueada: "${r.titulo}"`);renderRecompensas();}
+}
+
+// ═══════════════════════════════════════════════
+// LOGS Y EXPORTACIÓN
+// ═══════════════════════════════════════════════
+async function logEntry(data){
+  state.logs.push({...data,timestamp:new Date().toISOString()});
+  try{await fetch(`${API_BASE}/api/logs`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(()=>{});}catch(e){}
+}
+
+function downloadCSV(){
+  const headers=['alumno','timestamp','ejercicio','intentos','errores','precision','tiempoSegundos','nivel','autonomia','completado'];
+  const rows=state.logs.map(l=>headers.map(h=>JSON.stringify(l[h]??'')).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`informe_${state.alumno.replace(/\s/g,'_')}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ═══════════════════════════════════════════════
+// FINALIZACIÓN
+// ═══════════════════════════════════════════════
+function openFinish(){
+  clearInterval(timerInterval);
+  const totalTime=state.startTime?Math.floor((Date.now()-state.startTime)/1000):0;
+  const m=Math.floor(totalTime/60),s=totalTime%60;
+  const pct=state.precisionAcum.length?Math.round(state.precisionAcum.reduce((a,b)=>a+b,0)/state.precisionAcum.length):0;
+  const nv=NIVELES.find(n=>n.id===state.nivel)||NIVELES[0];
+  document.getElementById('finishEmoji').textContent=nv.emoji;
+  document.getElementById('finishSubtitle').textContent=nv.nombre;
+  document.getElementById('finishStats').innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:0.85rem"><span style="opacity:0.55">Alumno/a</span><strong style="color:var(--gold)">${state.alumno}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:0.85rem"><span style="opacity:0.55">Tiempo total</span><span>${m}m ${s}s</span></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:0.85rem"><span style="opacity:0.55">Retos completados</span><span>${state.retosCompletados.length} / ${state.retos.length}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:0.85rem"><span style="opacity:0.55">Precisión media</span><span style="color:${pct>=75?'#4ade80':'#fbbf24'}">${pct}%</span></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:0.85rem"><span style="opacity:0.55">Puntos totales</span><span style="color:var(--gold)">${state.puntos.toLocaleString('es-ES')}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:0.85rem"><span style="opacity:0.55">Gemas</span><span>💎 ${state.gemas}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem"><span style="opacity:0.55">Nivel alcanzado</span><span style="color:var(--gold);font-weight:700">${nv.nombre}</span></div>
+  `;
+  document.getElementById('modalFinish').style.display='flex';
+}
+
+// ═══════════════════════════════════════════════
+// PANEL DOCENTE
+// ═══════════════════════════════════════════════
+function openDocente(){
+  document.getElementById('modalDocente').style.display='flex';
+  document.getElementById('docenteLogin').style.display='block';
+  document.getElementById('docentePanel').style.display='none';
+  document.getElementById('docentePass').value='';
+}
+function closeDocente(){document.getElementById('modalDocente').style.display='none';}
+
+async function docenteAuthFn(){
+  const pass=document.getElementById('docentePass').value;
+  if(pass!=='docente2026'){showToast('Contraseña incorrecta','err');return;}
+  document.getElementById('docenteLogin').style.display='none';
+  document.getElementById('docentePanel').style.display='block';
+  try{
+    const r=await fetch(`${API_BASE}/api/config`);
+    if(r.ok){const c=await r.json();
+      document.getElementById('cfgIva').value=c.iva||21;
+      document.getElementById('cfgTerreno').value=c.ratioTerreno||20;
+      document.getElementById('cfgEjercicios').value=c.numEjerciciosBase||4;
+      document.getElementById('cfgSorpresa').checked=c.ejerciciosSorpresa!==false;
+    }
+  }catch(e){}
+  try{const r=await fetch(`${API_BASE}/api/content`);if(r.ok){const c=await r.json();document.getElementById('contentTextarea').value=c.text||'';}}catch(e){}
+  document.getElementById('exportLink').href=`${API_BASE}/api/logs/export?password=docente2026`;
+}
+
+function docenteTab(tab){
+  ['config','content','logs'].forEach(t=>{
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).style.display=t===tab?'block':'none';
+    document.getElementById('tab-'+t).className=`tab-btn${t===tab?' active':''}`;
+  });
+}
+
+async function saveConfig(){
+  const body={password:'docente2026',
+    apiKey:document.getElementById('cfgApiKey').value,
+    iva:parseInt(document.getElementById('cfgIva').value)||21,
+    ratioTerreno:parseInt(document.getElementById('cfgTerreno').value)||20,
+    numEjerciciosBase:parseInt(document.getElementById('cfgEjercicios').value)||4,
+    ejerciciosSorpresa:document.getElementById('cfgSorpresa').checked};
+  const msg=document.getElementById('cfgMsg');
+  try{
+    const r=await fetch(`${API_BASE}/api/config`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    msg.style.display='block';
+    if(r.ok){msg.textContent='✅ Guardado';msg.style.color='#4ade80';}
+    else{msg.textContent='❌ Error';msg.style.color='#f87171';}
+  }catch(e){msg.style.display='block';msg.textContent='⚠️ Backend no disponible';msg.style.color='#fbbf24';}
+  setTimeout(()=>{msg.style.display='none';},3000);
+}
+
+async function saveContent(){
+  const text=document.getElementById('contentTextarea').value;
+  const msg=document.getElementById('contentMsg');
+  try{
+    const r=await fetch(`${API_BASE}/api/content`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:'docente2026',text})});
+    msg.style.display='block';
+    if(r.ok){msg.textContent='✅ Guardado';msg.style.color='#4ade80';state.docContent=text;}
+    else{msg.textContent='❌ Error';msg.style.color='#f87171';}
+  }catch(e){msg.style.display='block';msg.textContent='⚠️ Backend no disponible';msg.style.color='#fbbf24';state.docContent=text;}
+  setTimeout(()=>{msg.style.display='none';},3000);
+}
+
+async function loadLogs(){
+  try{
+    const r=await fetch(`${API_BASE}/api/logs?password=docente2026`);
+    const logs=await r.json();
+    document.getElementById('logsContainer').innerHTML=logs.length?logs.map(l=>`<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04)"><span style="color:var(--gold)">${l.alumno||'?'}</span> · ${l.ejercicio?.slice(0,25)||'?'} · ${l.precision||0}% · <span style="${l.completado?'color:#4ade80':'color:#f87171'}">${l.completado?'✓':'✗'}</span></div>`).join(''):'<span style="opacity:0.4">Sin registros</span>';
+  }catch(e){document.getElementById('logsContainer').innerHTML='<span style="opacity:0.4">No disponible</span>';}
+}
+
+// ═══════════════════════════════════════════════
+// UTILIDADES
+// ═══════════════════════════════════════════════
+function fmt(n){
+  const num = typeof n === 'string' ? parseFmt(n) : (n||0);
+  return (Math.round(num*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function parseFmt(s){
+  if(typeof s === 'number') return s;
+  if(!s) return 0;
+  // Acepta tanto "1.500,50" (español) como "1500.50" (inglés) y "1500,50"
+  const str = String(s).trim();
+  // Si tiene punto Y coma, el punto es separador de miles y la coma es decimal
+  if(str.includes('.') && str.includes(',')) return parseFloat(str.replace(/\./g,'').replace(',','.'));
+  // Si solo tiene coma, es decimal español
+  if(str.includes(',') && !str.includes('.')) return parseFloat(str.replace(',','.'));
+  // Si solo tiene punto, es decimal inglés estándar
+  return parseFloat(str) || 0;
+}
+
+function showToast(msg,type='ok'){
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:24px;right:24px;z-index:500;padding:10px 16px;border-radius:8px;font-size:0.84rem;font-weight:500;animation:fadeUp 0.3s ease;background:${type==='err'?'#1c0a0a':'#0a1c10'};border:1px solid ${type==='err'?'#ef4444':'#22c55e'};color:${type==='err'?'#f87171':'#4ade80'}`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// Enter listeners
+document.getElementById('loginName').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('docentePass').addEventListener('keydown',e=>{if(e.key==='Enter')docenteAuthFn();});
+</script>
+</body>
+</html>
