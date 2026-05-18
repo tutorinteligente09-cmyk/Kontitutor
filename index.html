@@ -573,7 +573,7 @@ h1,h2,h3,.serif{font-family:'Playfair Display',serif}
           <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
             <button onclick="addRow()" class="btn-secondary" style="font-size:0.8rem;padding:6px 13px">+ Fila</button>
             <button onclick="clearTable()" class="btn-ghost" style="font-size:0.8rem;padding:6px 12px">🗑 Limpiar</button>
-            <button onclick="askHint('Dame una pista sin darme la solución')" class="btn-ghost" style="font-size:0.8rem;padding:6px 12px;color:#fbbf24;border-color:rgba(251,191,36,0.25)">💡 Pista</button>
+            <button onclick="pedirPistaGenerica()" class="btn-ghost" style="font-size:0.8rem;padding:6px 12px;color:#fbbf24;border-color:rgba(251,191,36,0.25)">💡 Pista</button>
             <div style="flex:1"></div>
             <button onclick="skipReto()" id="btnSkip" class="btn-skip" style="display:none">↷ Saltar</button>
             <button onclick="verSolucion()" id="btnSol" class="btn-sol" style="display:none">👁 Ver solución</button>
@@ -820,16 +820,32 @@ h1,h2,h3,.serif{font-family:'Playfair Display',serif}
   </div>
 </div>
 
-<!-- ══════════ MODAL FINAL ══════════ -->
-<div id="modalFinish" class="modal-ov" style="display:none">
-  <div class="modal-box" style="text-align:center">
-    <div style="font-size:4rem;margin-bottom:10px" id="finishEmoji">🏆</div>
-    <h2 class="serif" style="font-size:1.6rem;color:var(--gold);margin-bottom:4px">Práctica Completada</h2>
-    <p style="font-size:0.84rem;opacity:0.55;margin-bottom:18px" id="finishSubtitle">¡Buen trabajo!</p>
-    <div class="card" style="padding:14px;text-align:left;margin-bottom:16px" id="finishStats"></div>
-    <div style="display:flex;gap:8px">
-      <button onclick="downloadCSV()" class="btn-primary" style="flex:1">⬇ Descargar Informe CSV</button>
-      <button onclick="location.reload()" class="btn-secondary" style="flex:1">Nueva Sesión</button>
+<!-- ══════════ PANEL FINAL (no bloquea, cerrable) ══════════ -->
+<div id="modalFinish" style="display:none;position:fixed;top:0;right:0;bottom:0;width:420px;background:var(--navy-mid);border-left:2px solid rgba(201,168,76,0.3);z-index:180;overflow-y:auto;box-shadow:-4px 0 24px rgba(0,0,0,0.4)">
+  <div style="padding:24px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:2rem" id="finishEmoji">🏆</span>
+        <div>
+          <h2 class="serif" style="font-size:1.2rem;color:var(--gold)">Práctica Completada</h2>
+          <p style="font-size:0.75rem;opacity:0.5" id="finishSubtitle">¡Buen trabajo!</p>
+        </div>
+      </div>
+      <button onclick="closeFinish()" style="background:rgba(255,255,255,0.08);border:none;color:var(--cream);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem">✕</button>
+    </div>
+    <div style="padding:12px;margin-bottom:14px;background:rgba(0,0,0,0.2);border-radius:8px" id="finishStats"></div>
+    <!-- Análisis IA -->
+    <div style="margin-bottom:14px">
+      <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);opacity:0.7;margin-bottom:6px">Análisis de Konti</div>
+      <div id="analisisIA" style="font-size:0.82rem;line-height:1.6;opacity:0.8;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:6px;padding:10px">
+        <span class="typing-dots"><span></span><span></span><span></span></span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onclick="downloadCSV()" class="btn-primary">⬇ Descargar Informe CSV</button>
+      <button onclick="downloadChat()" class="btn-secondary">💬 Descargar Chat con Konti</button>
+      <button onclick="closeFinish()" class="btn-ghost">← Volver a revisar ejercicios</button>
+      <button onclick="location.reload()" class="btn-ghost" style="font-size:0.78rem;opacity:0.5">↺ Nueva Sesión</button>
     </div>
   </div>
 </div>
@@ -937,6 +953,7 @@ let state = {
   retosCompletados: [],
   docenteOk: false,
   pdfContexto: '',
+  analisisFinal: '',
   desafios: DESAFIOS_BASE.map(d=>({...d,completado:false})),
   recompensas: RECOMPENSAS_BASE.map(r=>({...r})),
 };
@@ -968,12 +985,16 @@ function getRetosBase(cfg){
   const r3_pendiente=+(r3_precioFinal*(1+iva/100)-r3_totalAnticipo).toFixed(2);
 
   // ── Cálculos reto 4 (inmueble) ───────────────
+  // Total precio inmueble: 195.000€
+  // 55% terreno (no lleva IVA deducible en 2ª transmisión), 45% construcción (con IVA)
+  // El pago se hace sobre el TOTAL A PAGAR = precio + IVA sobre construcción
   const r4_total=195000;
-  const r4_terreno=+(r4_total*0.55).toFixed(2);  // 55% terreno
-  const r4_const=+(r4_total*0.45).toFixed(2);     // 45% construcción
-  const r4_iva=+(r4_const*iva/100).toFixed(2);
-  const r4_banco=+(r4_total/2).toFixed(2);
-  const r4_lp=+((r4_total+r4_iva)/2).toFixed(2);
+  const r4_terreno=+(r4_total*0.55).toFixed(2);   // 107.250 terreno
+  const r4_const=+(r4_total*0.45).toFixed(2);      // 87.750 construcción
+  const r4_iva=+(r4_const*iva/100).toFixed(2);     // IVA solo sobre construcción
+  const r4_totalPago=+(r4_total+r4_iva).toFixed(2); // Total a pagar (precio + IVA)
+  const r4_banco=+(r4_totalPago/2).toFixed(2);     // 50% del TOTAL a pagar
+  const r4_lp=+(r4_totalPago/2).toFixed(2);        // 50% del TOTAL a pagar
 
   // ── Cálculos reto 5 (amortización simple) ────
   const r5_valor=25000, r5_residual=5000, r5_vida=4;
@@ -998,16 +1019,35 @@ function getRetosBase(cfg){
   const r8_cobro=+(r8_venta+r8_ivaVenta).toFixed(2);
   const r8_perdida=+(r8_vnc-r8_venta).toFixed(2);          // 1500
 
-  // ── Cálculos reto 9 (instalación compleja) ───
-  const r9_precio=28600, r9_dto=+(28600*0.06).toFixed(2);
-  const r9_neto=+(r9_precio-r9_dto).toFixed(2);
-  const r9_residual=1500;
-  const r9_iva=+(r9_neto*iva/100).toFixed(2);
-  const r9_total=+(r9_neto+r9_iva).toFixed(2);
+  // ── Cálculos reto 9 (operación combinada: compra + amortización parcial) ──
+  // Empresa compra maquinaria el 1 de marzo con descuento, gastos adicionales,
+  // paga mitad cheque / mitad pagaré c/p, y además hay que amortizar 10 meses
+  const r9_precio=42000, r9_dto=+(42000*0.04).toFixed(2);   // dto 4%
+  const r9_neto=+(r9_precio-r9_dto).toFixed(2);              // 40.320
+  const r9_montaje=850, r9_trans=430;
+  const r9_base=+(r9_neto+r9_montaje+r9_trans).toFixed(2);  // 41.600
+  const r9_iva=+(r9_base*iva/100).toFixed(2);
+  const r9_total=+(r9_base+r9_iva).toFixed(2);
+  const r9_cheque=+(r9_total/2).toFixed(2);
+  const r9_pagare=+(r9_total/2).toFixed(2);
+  const r9_residual=2000, r9_vidaUtil=8;
+  const r9_cuotaAnual=+((r9_base-r9_residual)/r9_vidaUtil).toFixed(2);
+  const r9_cuota10m=+(r9_cuotaAnual*10/12).toFixed(2);      // 10 meses (marzo-dic)
 
-  // ── Cálculos reto 10 (siniestro 678) ─────────
-  const r10_valorAdq=65000, r10_amortAcum=37000;
-  const r10_vnc=+(r10_valorAdq-r10_amortAcum).toFixed(2);  // 28000
+  // ── Cálculos reto 10 (baja + venta a crédito + amortización previa) ──────
+  // Empresa vende un elemento de transporte a crédito c/p
+  // Antes de la venta hay que registrar la amortización del ejercicio en curso
+  const r10_valorAdq=38000, r10_amortAcumAnterior=22000;
+  const r10_vidaUtil=10, r10_residual=3000;
+  const r10_cuotaAnual=+((r10_valorAdq-r10_residual)/r10_vidaUtil).toFixed(2); // 3500/año
+  const r10_mesesUso=5; // vendido el 1 de junio (5 meses: ene-may)
+  const r10_cuotaParcial=+(r10_cuotaAnual*r10_mesesUso/12).toFixed(2);
+  const r10_amortAcumTotal=+(r10_amortAcumAnterior+r10_cuotaParcial).toFixed(2);
+  const r10_vnc=+(r10_valorAdq-r10_amortAcumTotal).toFixed(2);
+  const r10_venta=15500;
+  const r10_ivaVenta=+(r10_venta*iva/100).toFixed(2);
+  const r10_cobro=+(r10_venta+r10_ivaVenta).toFixed(2);
+  const r10_benef=+(r10_venta-r10_vnc).toFixed(2);
 
   return [
     // ─────────────────────────────────────────────
@@ -1082,8 +1122,8 @@ function getRetosBase(cfg){
     {
       id:4, xp:150,
       titulo:'Compra de local comercial (terreno y construcción)',
-      descripcion:`La empresa compra un local por ${r4_total.toLocaleString('es-ES')} €. El 55% corresponde al terreno (cuenta 210) y el 45% a la construcción (cuenta 211). IVA del ${iva}% solo sobre la construcción. Se paga la mitad al contado por banco y el resto queda pendiente a largo plazo.`,
-      datos:{precioTotal:r4_total, ratioTerreno:55, iva},
+      descripcion:`La empresa Electrohogar compra un local comercial por ${r4_total.toLocaleString('es-ES')} €. El 55% del valor corresponde al terreno (cuenta 210, no amortizable) y el 45% restante a la construcción (cuenta 211). El IVA del ${iva}% se aplica únicamente sobre la parte de construcción. El pago se realiza: la mitad del total a pagar al contado por banco, y la otra mitad queda pendiente a largo plazo.`,
+      datos:{precioTotal:r4_total, ratioTerreno:55, iva, totalPago:r4_totalPago, banco:r4_banco, lp:r4_lp},
       tipo:'compra_inmueble',
       solucion:{
         debe:['210','211','472'], haber:['572','173'],
@@ -1092,10 +1132,10 @@ function getRetosBase(cfg){
         descripcion:`210: ${r4_terreno}€ | 211: ${r4_const}€ | 472: ${r4_iva}€ | 572: ${r4_banco}€ | 173: ${r4_lp}€`
       },
       pistas:[
-        `OBLIGATORIO separar terreno y construcción. 210 Terrenos: 55% de ${r4_total.toLocaleString('es-ES')} = ${r4_terreno.toLocaleString('es-ES')} €. 211 Construcciones: 45% = ${r4_const.toLocaleString('es-ES')} €.`,
-        `El IVA (${iva}%) se aplica SOLO sobre la construcción: ${r4_const.toLocaleString('es-ES')} × ${iva}% = ${r4_iva.toLocaleString('es-ES')} €. El terreno no lleva IVA deducible.`,
-        `Mitad al contado por banco (572): ${r4_banco.toLocaleString('es-ES')} €. Mitad a largo plazo (173 Proveedores inmovilizado l/p): ${r4_lp.toLocaleString('es-ES')} €.`,
-        `Recuerda: el terreno NUNCA se amortiza. Solo se amortiza la construcción.`,
+        `Separa el precio: 210 Terrenos = 55% de ${r4_total.toLocaleString('es-ES')} = ${r4_terreno.toLocaleString('es-ES')} €. 211 Construcciones = 45% = ${r4_const.toLocaleString('es-ES')} €.`,
+        `El IVA (${iva}%) solo se aplica sobre la construcción: ${r4_const.toLocaleString('es-ES')} × ${iva}% = ${r4_iva.toLocaleString('es-ES')} €. El total a pagar es ${r4_totalPago.toLocaleString('es-ES')} €.`,
+        `El pago se divide sobre el TOTAL A PAGAR (precio + IVA = ${r4_totalPago.toLocaleString('es-ES')} €). La mitad por banco: ${r4_banco.toLocaleString('es-ES')} €. La otra mitad a largo plazo (173): ${r4_lp.toLocaleString('es-ES')} €.`,
+        `En el Debe: 210, 211 y 472. En el Haber: 572 Bancos (${r4_banco.toLocaleString('es-ES')} €) y 173 Proveedores inmovilizado l/p (${r4_lp.toLocaleString('es-ES')} €).`,
       ]
     },
     // ─────────────────────────────────────────────
@@ -1191,48 +1231,51 @@ function getRetosBase(cfg){
       ]
     },
     // ─────────────────────────────────────────────
-    // RETO 9 — Caso complejo del libro (descuento + varios gastos + crédito l/p)
+    // RETO 9 — Compra compleja + amortización proporcional
     // ─────────────────────────────────────────────
     {
       id:9, xp:200,
-      titulo:'Compra compleja de maquinaria con descuento y financiación',
-      descripcion:`La empresa Fabripan compra maquinaria el 15 de mayo por ${r9_precio.toLocaleString('es-ES')} €. En la factura figura un descuento comercial del 6%. IVA del ${iva}%. La operación se paga mediante transferencia bancaria. El valor residual es ${r9_residual.toLocaleString('es-ES')} € (necesario para calcular amortizaciones futuras, pero no para este asiento).`,
-      datos:{precioFactura:r9_precio, descuento:6, iva, valorResidual:r9_residual},
-      tipo:'compra_maquinaria',
+      titulo:'Compra de maquinaria con gastos y amortización del ejercicio',
+      descripcion:`La empresa adquiere maquinaria industrial el 1 de marzo por ${r9_precio.toLocaleString('es-ES')} €. En factura figura un descuento comercial del 4%. Gastos de montaje: ${r9_montaje} € y transporte: ${r9_trans} €. IVA del ${iva}%. Se paga la mitad con cheque y la otra mitad con pagaré a corto plazo. La maquinaria tiene un valor residual de ${r9_residual.toLocaleString('es-ES')} € y vida útil de ${r9_vidaUtil} años. Registra: (a) el asiento de compra y (b) la amortización hasta el 31 de diciembre.`,
+      datos:{precioFactura:r9_precio, descuento:4, montaje:r9_montaje, transporte:r9_trans, iva, residual:r9_residual, vidaUtil:r9_vidaUtil, cheque:r9_cheque, pagare:r9_pagare},
+      tipo:'compra_amort',
       solucion:{
-        debe:['213','472'], haber:['572'],
-        importesDebe:{'213':r9_neto,'472':r9_iva},
-        importesHaber:{'572':r9_total},
-        descripcion:`213: ${r9_neto}€ | 472: ${r9_iva}€ | 572: ${r9_total}€`
+        debe:['213','472'], haber:['572','525'],
+        importesDebe:{'213':r9_base,'472':r9_iva},
+        importesHaber:{'572':r9_cheque,'525':r9_pagare},
+        cuotaAmort:r9_cuota10m,
+        descripcion:`COMPRA: 213 ${r9_base}€ | 472 ${r9_iva}€ | 572 ${r9_cheque}€ | 525 ${r9_pagare}€ | AMORT: 681 ${r9_cuota10m}€ | 281 ${r9_cuota10m}€`
       },
       pistas:[
-        `Descuento comercial 6% sobre ${r9_precio.toLocaleString('es-ES')} € = ${r9_dto.toLocaleString('es-ES')} €. Precio neto = ${r9_neto.toLocaleString('es-ES')} €.`,
-        `El IVA (${iva}%) se aplica sobre el precio NETO (después del descuento): ${r9_neto.toLocaleString('es-ES')} × ${iva}% = ${r9_iva.toLocaleString('es-ES')} €.`,
-        `Total a pagar por banco: ${r9_neto.toLocaleString('es-ES')} + ${r9_iva.toLocaleString('es-ES')} = ${r9_total.toLocaleString('es-ES')} €.`,
-        `El valor residual (${r9_residual.toLocaleString('es-ES')} €) no afecta al asiento de compra, solo se usa para calcular la base amortizable futura.`,
+        `Base adquisición = (${r9_precio.toLocaleString('es-ES')} − dto 4%) + montaje + transporte = ${r9_neto.toLocaleString('es-ES')} + ${r9_montaje} + ${r9_trans} = ${r9_base.toLocaleString('es-ES')} €.`,
+        `IVA: ${r9_base.toLocaleString('es-ES')} × ${iva}% = ${r9_iva.toLocaleString('es-ES')} €. Total: ${r9_total.toLocaleString('es-ES')} €. Mitad cheque (572): ${r9_cheque.toLocaleString('es-ES')} €. Mitad pagaré c/p (525): ${r9_pagare.toLocaleString('es-ES')} €.`,
+        `Amortización 10 meses (marzo-diciembre): cuota anual = (${r9_base.toLocaleString('es-ES')} − ${r9_residual.toLocaleString('es-ES')}) / ${r9_vidaUtil} = ${r9_cuotaAnual.toLocaleString('es-ES')} €. Proporcional: ${r9_cuotaAnual.toLocaleString('es-ES')} × 10/12 = ${r9_cuota10m.toLocaleString('es-ES')} €.`,
+        `Dos asientos: primero la compra (213/472/572/525) y luego la amortización (681/281).`,
       ]
     },
     // ─────────────────────────────────────────────
-    // RETO 10 — Siniestro / gasto excepcional (678)
+    // RETO 10 — Venta a crédito con amortización previa del ejercicio
     // ─────────────────────────────────────────────
     {
       id:10, xp:250, sorpresa:false,
-      titulo:'Siniestro: incendio inutiliza la maquinaria',
-      descripcion:`La empresa Fabripan sufre un incendio que deja una máquina completamente inservible. La máquina costó ${r10_valorAdq.toLocaleString('es-ES')} € y en el momento del incendio la amortización acumulada asciende a ${r10_amortAcum.toLocaleString('es-ES')} €. Registra la baja del elemento.`,
-      datos:{valorAdq:r10_valorAdq, amortAcum:r10_amortAcum, vnc:r10_vnc},
-      tipo:'siniestro',
+      titulo:'Venta de vehículo a crédito con amortización previa',
+      descripcion:`La empresa vende el 1 de junio un elemento de transporte por ${r10_venta.toLocaleString('es-ES')} € + IVA (${iva}%), en una operación a crédito a corto plazo (cuenta 543). El vehículo costó ${r10_valorAdq.toLocaleString('es-ES')} €, con vida útil de ${r10_vidaUtil} años y valor residual de ${r10_residual.toLocaleString('es-ES')} €. La amortización acumulada a 31/12 del año anterior era de ${r10_amortAcumAnterior.toLocaleString('es-ES')} €. Antes de registrar la venta, debes contabilizar la amortización de los ${r10_mesesUso} meses del ejercicio actual (enero-mayo). Registra los DOS asientos: (a) amortización parcial y (b) baja y venta.`,
+      datos:{valorAdq:r10_valorAdq, amortAcumAnterior:r10_amortAcumAnterior, vidaUtil:r10_vidaUtil, residual:r10_residual, mesesUso:r10_mesesUso, precioVenta:r10_venta, iva, vnc:r10_vnc, cuotaParcial:r10_cuotaParcial},
+      tipo:'baja_venta_credito',
       solucion:{
-        debe:['2813','678'], haber:['213'],
-        importesDebe:{'2813':r10_amortAcum,'678':r10_vnc},
-        importesHaber:{'213':r10_valorAdq},
-        vnc:r10_vnc,
-        descripcion:`DEBE: 2813 ${r10_amortAcum}€, 678 ${r10_vnc}€ | HABER: 213 ${r10_valorAdq}€`
+        debe:['2818','543'], haber:['218','477','771'],
+        importesDebe:{'681':r10_cuotaParcial,'2818':r10_amortAcumTotal,'543':r10_cobro},
+        importesHaber:{'2818_amort':r10_cuotaParcial,'218':r10_valorAdq,'477':r10_ivaVenta,'771':r10_benef},
+        cuotaParcial:r10_cuotaParcial,
+        amortAcumTotal:r10_amortAcumTotal,
+        vnc:r10_vnc, resultado:'beneficio', beneficio:r10_benef,
+        descripcion:`AMORT: 681 ${r10_cuotaParcial}€ | 2818 ${r10_cuotaParcial}€ || VENTA: 2818 ${r10_amortAcumTotal}€, 543 ${r10_cobro}€ | 218 ${r10_valorAdq}€, 477 ${r10_ivaVenta}€, 771 ${r10_benef}€`
       },
       pistas:[
-        `El incendio inutiliza el bien → hay que dar de baja la máquina: 213 Maquinaria al HABER por ${r10_valorAdq.toLocaleString('es-ES')} €.`,
-        `La amortización acumulada también se cancela: 2813 Amortización acumulada de maquinaria al DEBE por ${r10_amortAcum.toLocaleString('es-ES')} €.`,
-        `El valor neto contable (VNC = ${r10_vnc.toLocaleString('es-ES')} €) es la pérdida real → cuenta 678 "Gastos excepcionales" al DEBE.`,
-        `En el DEBE: 2813 (${r10_amortAcum.toLocaleString('es-ES')} €) + 678 (${r10_vnc.toLocaleString('es-ES')} €) = ${r10_valorAdq.toLocaleString('es-ES')} €. Cuadra con el HABER: 213 (${r10_valorAdq.toLocaleString('es-ES')} €).`,
+        `Primero registra la amortización de ${r10_mesesUso} meses: cuota anual = (${r10_valorAdq.toLocaleString('es-ES')} − ${r10_residual.toLocaleString('es-ES')}) / ${r10_vidaUtil} = ${r10_cuotaAnual.toLocaleString('es-ES')} €. Proporcional ${r10_mesesUso}m: ${r10_cuotaParcial.toLocaleString('es-ES')} €. Asiento: 681 D / 2818 H.`,
+        `Amortización acumulada total en el momento de la venta: ${r10_amortAcumAnterior.toLocaleString('es-ES')} + ${r10_cuotaParcial.toLocaleString('es-ES')} = ${r10_amortAcumTotal.toLocaleString('es-ES')} €. VNC = ${r10_valorAdq.toLocaleString('es-ES')} − ${r10_amortAcumTotal.toLocaleString('es-ES')} = ${r10_vnc.toLocaleString('es-ES')} €.`,
+        `Precio venta (${r10_venta.toLocaleString('es-ES')} €) > VNC (${r10_vnc.toLocaleString('es-ES')} €) → Beneficio de ${r10_benef.toLocaleString('es-ES')} € → cuenta 771. Al ser a crédito c/p: cuenta 543 "Créditos a c/p por enajenación de inmovilizado".`,
+        `El cobro a crédito va en la cuenta 543 (no en 572 banco). IVA repercutido: 477 al Haber por ${r10_ivaVenta.toLocaleString('es-ES')} €.`,
       ]
     }
   ];
@@ -1379,8 +1422,10 @@ async function nextReto(){
 }
 
 function skipReto(){
-  if(!confirm('¿Saltar este ejercicio? Se registrará como no completado.'))return;
-  logEntry({alumno:state.alumno,ejercicio:state.retos[state.retoActual]?.titulo,intentos:state.intentosFallidos,errores:'Saltado',precision:0,tiempoSegundos:Math.floor((Date.now()-state.retoStartTime)/1000),nivel:getNivelNombre(),autonomia:'Baja',completado:false});
+  if(!confirm('¿Saltar este ejercicio? No sumarás puntos ni gemas.'))return;
+  // Saltar = 0 puntos, 0 gemas, se registra como no completado
+  logEntry({alumno:state.alumno,ejercicio:state.retos[state.retoActual]?.titulo,intentos:state.intentosFallidos,errores:'Saltado por el alumno',precision:0,tiempoSegundos:Math.floor((Date.now()-state.retoStartTime)/1000),nivel:getNivelNombre(),autonomia:'Baja',completado:false});
+  addChatMsg('sys','↷ Ejercicio saltado — 0 puntos y 0 gemas.');
   nextReto();
 }
 
@@ -1400,7 +1445,9 @@ function verSolucion(){
   }
   document.getElementById('solContent').innerHTML=html;
   document.getElementById('modalSol').style.display='flex';
-  state.puntos=Math.max(0,state.puntos-20);// Penalización por ver solución
+  // Ver solución = penalización de 30 puntos y 0 gemas en este reto
+  state.puntos=Math.max(0,state.puntos-30);
+  addChatMsg('sys','👁 Solución consultada — se han descontado 30 puntos.');
   updateHUD();
 }
 
@@ -1744,6 +1791,36 @@ function addChatMsg(type,text){
   else if(type==='alumno')state.chatHistory.push({role:'user',content:text});
 }
 function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// Pista genérica socrática — no revela datos del ejercicio
+function pedirPistaGenerica(){
+  const reto = state.retos[state.retoActual];
+  if(!reto) return;
+  const rows = getRows();
+  const tieneAlgo = rows.some(r=>r.cuenta||r.debe||r.haber);
+  let pregunta;
+  if(!tieneAlgo){
+    // No ha empezado: pregunta sobre el tipo de operación
+    const preguntas=[
+      `¿Qué tipo de operación es "${reto.titulo}"? ¿Es una compra, una amortización o una baja?`,
+      `Antes de buscar cuentas, ¿qué está ocurriendo en este ejercicio? ¿La empresa recibe algo, paga algo o pierde algo?`,
+      `¿A qué grupo del PGC pertenece el elemento que aparece en el enunciado?`,
+    ];
+    pregunta = preguntas[Math.floor(Math.random()*preguntas.length)];
+  } else {
+    // Ya tiene algo: pregunta sobre lo que tiene
+    const cuentasUsadas = rows.filter(r=>r.cuenta).map(r=>r.cuenta).join(', ');
+    const preguntas=[
+      `Has usado las cuentas ${cuentasUsadas}. ¿Estás seguro/a de que todas corresponden a este tipo de operación?`,
+      `¿El asiento está cuadrado? ¿Suma Debe = Suma Haber?`,
+      `¿Has incluido todas las partidas que intervienen en la operación? Revisa el enunciado.`,
+      `¿Los importes que has puesto incluyen todos los conceptos del precio de adquisición?`,
+    ];
+    pregunta = preguntas[Math.floor(Math.random()*preguntas.length)];
+  }
+  addChatMsg('alumno','💡 Pista');
+  addChatMsg('ia', pregunta);
+}
 
 async function sendChat(){
   const inp=document.getElementById('chatInput');
@@ -2141,16 +2218,48 @@ async function logEntry(data){
 function downloadCSV(){
   const headers=['alumno','timestamp','ejercicio','intentos','errores','precision','tiempoSegundos','nivel','autonomia','completado'];
   const rows=state.logs.map(l=>headers.map(h=>JSON.stringify(l[h]??'')).join(','));
-  const csv=[headers.join(','),...rows].join('\n');
+  // Añadir fila de resumen con análisis IA al final
+  const pct=state.precisionAcum.length?Math.round(state.precisionAcum.reduce((a,b)=>a+b,0)/state.precisionAcum.length):0;
+  const totalTime=state.startTime?Math.floor((Date.now()-state.startTime)/1000):0;
+  const resumen=[
+    '','RESUMEN FINAL','','','',pct,totalTime,getNivelNombre(),calcAutonomia(),'—'
+  ].map(v=>JSON.stringify(v??'')).join(',');
+  const analisis=state.analisisFinal||'Sin análisis generado';
+  const analisisRow=['','ANALISIS KONTI',analisis,'','','','','','',''].map(v=>JSON.stringify(v??'')).join(',');
+  const csv='\uFEFF'+[headers.join(','),...rows,resumen,analisisRow].join('\n');
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download=`informe_${state.alumno.replace(/\s/g,'_')}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// Descargar historial del chat como HTML
+function downloadChat(){
+  const msgs = [...document.getElementById('chatContainer').children];
+  const lineas = msgs.map(m=>{
+    const esIA = m.classList.contains('msg-ia');
+    const esSys = m.classList.contains('msg-sys')||m.classList.contains('msg-err');
+    const quien = esIA?'Konti':esSys?'Sistema':state.alumno;
+    const texto = m.textContent.replace(/^🐻/,'').trim();
+    return `<tr style="vertical-align:top"><td style="padding:6px 10px;font-weight:600;white-space:nowrap;color:${esIA?'#a07830':esSys?'#16a34a':'#2563eb'}">${quien}</td><td style="padding:6px 10px;line-height:1.5">${texto}</td></tr>`;
+  }).join('');
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Chat con Konti — ${state.alumno}</title>
+  <style>body{font-family:Arial,sans-serif;padding:24px;max-width:800px;margin:0 auto}h1{color:#a07830}table{width:100%;border-collapse:collapse}tr{border-bottom:1px solid #eee}td{font-size:14px}</style></head>
+  <body><h1>Chat con Konti</h1><p style="color:#666">Alumno/a: <strong>${state.alumno}</strong> · ${new Date().toLocaleDateString('es-ES')}</p>
+  <table>${lineas}</table></body></html>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  a.download=`chat_konti_${state.alumno.replace(/\s/g,'_')}_${new Date().toISOString().slice(0,10)}.html`;
   a.click();
 }
 
 // ═══════════════════════════════════════════════
 // FINALIZACIÓN
 // ═══════════════════════════════════════════════
+function closeFinish(){
+  document.getElementById('modalFinish').style.display='none';
+}
+
 function openFinish(){
   clearInterval(timerInterval);
   const totalTime=state.startTime?Math.floor((Date.now()-state.startTime)/1000):0;
@@ -2168,7 +2277,38 @@ function openFinish(){
     <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:0.85rem"><span style="opacity:0.55">Gemas</span><span>💎 ${state.gemas}</span></div>
     <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem"><span style="opacity:0.55">Nivel alcanzado</span><span style="color:var(--gold);font-weight:700">${nv.nombre}</span></div>
   `;
-  document.getElementById('modalFinish').style.display='flex';
+  document.getElementById('modalFinish').style.display='block';
+  // Solicitar análisis IA de los errores
+  generarAnalisisIA();
+}
+
+async function generarAnalisisIA(){
+  const erroresStr = state.erroresGlobales.length
+    ? state.erroresGlobales.join(' | ')
+    : 'Sin errores registrados';
+  const pct = state.precisionAcum.length
+    ? Math.round(state.precisionAcum.reduce((a,b)=>a+b,0)/state.precisionAcum.length)
+    : 0;
+  const retosOk = state.retosCompletados.map(r=>r.titulo).join(', ') || 'ninguno';
+  const retosSaltados = state.logs.filter(l=>l.errores==='Saltado por el alumno').map(l=>l.ejercicio).join(', ') || 'ninguno';
+
+  const prompt = `Eres Konti, tutora de contabilidad. El alumno "${state.alumno}" ha terminado la práctica de Inmovilizado Material con estos resultados:
+- Precisión media: ${pct}%
+- Ejercicios completados: ${retosOk}
+- Ejercicios saltados: ${retosSaltados}
+- Errores cometidos: ${erroresStr}
+
+En 3-4 frases cortas y motivadoras, indica: (1) qué ha hecho bien, (2) en qué conceptos concretos debería reforzar según sus errores, (3) una recomendación específica de estudio. Sin listas, solo párrafo continuo.`;
+
+  try{
+    const resp = await claudeCall([{role:'user',content:prompt}], 'Eres Konti, tutora socrática de contabilidad española. Da feedback breve, claro y motivador.', 350);
+    const clean = cleanMarkdown(resp);
+    document.getElementById('analisisIA').textContent = clean;
+    // Guardar el análisis para el CSV
+    state.analisisFinal = clean;
+  }catch(e){
+    document.getElementById('analisisIA').textContent = 'No se pudo generar el análisis automático. Revisa los errores registrados en el CSV.';
+  }
 }
 
 // ═══════════════════════════════════════════════
